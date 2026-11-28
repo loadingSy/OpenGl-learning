@@ -110,180 +110,41 @@ int main()
     ImGui_ImplOpenGL3_Init();
 
     
-    float normalBoxVertices[] = {
-        -1.0f, -1.0f,  1.0f,  1.0f, 0.2f, 0.2f,  0.0f, 0.0f,
-        1.0f, -1.0f,  1.0f,  1.0f, 0.6f, 0.1f,  1.0f, 0.0f,
-        1.0f,  1.0f,  1.0f,  1.0f, 0.9f, 0.2f,  1.0f, 1.0f,
-        -1.0f,  1.0f,  1.0f,  0.9f, 0.3f, 1.0f,  0.0f, 1.0f,
+// std::vector<float> testVec = readFileToVector<float>(getProjectPath("assets/data/test.txt"), ',');
 
-        1.0f, -1.0f, -1.0f,  0.1f, 0.8f, 0.8f,  0.0f, 0.0f,
-        -1.0f, -1.0f, -1.0f,  0.1f, 0.4f, 0.9f,  1.0f, 0.0f,
-        -1.0f,  1.0f, -1.0f,  0.3f, 0.2f, 0.9f,  1.0f, 1.0f,
-        1.0f,  1.0f, -1.0f,  0.2f, 0.9f, 1.0f,  0.0f, 1.0f,
+// std::cout << '\n';
+// for(int i = 0; i < testVec.size(); i++)
+// {
+//     std::cout << testVec[i] << '\n';
+// }
 
-        -1.0f, -1.0f, -1.0f,  0.2f, 0.9f, 0.3f,  0.0f, 0.0f,
-        -1.0f, -1.0f,  1.0f,  0.6f, 1.0f, 0.2f,  1.0f, 0.0f,
-        -1.0f,  1.0f,  1.0f,  0.1f, 0.7f, 0.6f,  1.0f, 1.0f,
-        -1.0f,  1.0f, -1.0f,  0.0f, 1.0f, 0.8f,  0.0f, 1.0f,
-
-        1.0f, -1.0f,  1.0f,  0.9f, 0.2f, 0.7f,  0.0f, 0.0f,
-        1.0f, -1.0f, -1.0f,  0.6f, 0.1f, 0.9f,  1.0f, 0.0f,
-        1.0f,  1.0f, -1.0f,  0.9f, 0.4f, 0.9f,  1.0f, 1.0f,
-        1.0f,  1.0f,  1.0f,  1.0f, 1.0f, 0.3f,  0.0f, 1.0f,
-
-        -1.0f,  1.0f,  1.0f,  0.3f, 0.7f, 1.0f,  0.0f, 0.0f,
-        1.0f,  1.0f,  1.0f,  1.0f, 0.9f, 1.0f,  1.0f, 0.0f,
-        1.0f,  1.0f, -1.0f,  0.8f, 0.6f, 1.0f,  1.0f, 1.0f,
-        -1.0f,  1.0f, -1.0f,  0.6f, 0.4f, 1.0f,  0.0f, 1.0f,
-
-        -1.0f, -1.0f, -1.0f,  0.9f, 0.7f, 0.2f,  0.0f, 0.0f,
-        1.0f, -1.0f, -1.0f,  0.8f, 0.4f, 0.1f,  1.0f, 0.0f,
-        1.0f, -1.0f,  1.0f,  0.7f, 0.9f, 0.3f,  1.0f, 1.0f,
-        -1.0f, -1.0f,  1.0f,  1.0f, 0.8f, 0.2f,  0.0f, 1.0f
-    };
-
-
+std::vector<float> boxWithNormal = readFileToVector<float>(getProjectPath("assets/data/boxWithNormal.txt"), ',');
+std::vector<float> skyBoxVertices = readFileToVector<float>(getProjectPath("assets/data/skyBoxVertices.txt"), ',');
+std::vector<float> normalBoxVertices = readFileToVector<float>(getProjectPath("assets/data/normalBoxVertices.txt"), ',');
 std::vector<GLuint> boxIndices = static_cast<std::vector<GLuint>>(readFileToVector<unsigned int>(getProjectPath("assets/data/boxIndices.txt"), ','));
+std::vector<float> lightSourceBoxVertices = readFileToVector<float>(getProjectPath("assets/data/lightSourceBoxVertices.txt"), ',');
 
-float skyBoxVertices[] = {
-     1.0f,  1.0f, -1.0f,  1.0f, 1.0f, 1.0f,  0.50f, 0.6666666666f,
-    -1.0f,  1.0f, -1.0f,  1.0f, 1.0f, 1.0f,  0.50f, 1.000000f,
-    -1.0f,  1.0f,  1.0f,  1.0f, 1.0f, 1.0f,  0.25f, 1.000000f,
-     1.0f,  1.0f,  1.0f,  1.0f, 1.0f, 1.0f,  0.25f, 0.6666666666f,
 
-     1.0f, -1.0f,  1.0f,  1.0f, 1.0f, 1.0f,  0.25f, 0.3333333333f,
-     1.0f,  1.0f,  1.0f,  1.0f, 1.0f, 1.0f,  0.25f, 0.6666666666f,
-    -1.0f,  1.0f,  1.0f,  1.0f, 1.0f, 1.0f,  0.00f, 0.6666666666f,
-    -1.0f, -1.0f,  1.0f,  1.0f, 1.0f, 1.0f,  0.00f, 0.3333333333f,
-
-    -1.0f, -1.0f,  1.0f,  1.0f, 1.0f, 1.0f,  1.00f, 0.3333333333f,
-    -1.0f,  1.0f,  1.0f,  1.0f, 1.0f, 1.0f,  1.00f, 0.6666666666f,
-    -1.0f,  1.0f, -1.0f,  1.0f, 1.0f, 1.0f,  0.75f, 0.6666666666f,
-    -1.0f, -1.0f, -1.0f,  1.0f, 1.0f, 1.0f,  0.75f, 0.3333333333f,
-
-    -1.0f, -1.0f, -1.0f,  1.0f, 1.0f, 1.0f,  0.50f, 0.0000000000f,
-     1.0f, -1.0f, -1.0f,  1.0f, 1.0f, 1.0f,  0.50f, 0.3333333333f,
-     1.0f, -1.0f,  1.0f,  1.0f, 1.0f, 1.0f,  0.25f, 0.3333333333f,
-    -1.0f, -1.0f,  1.0f,  1.0f, 1.0f, 1.0f,  0.25f, 0.0000000000f,
-
-     1.0f, -1.0f, -1.0f,  1.0f, 1.0f, 1.0f,  0.50f, 0.3333333333f,
-     1.0f,  1.0f, -1.0f,  1.0f, 1.0f, 1.0f,  0.50f, 0.6666666666f,
-     1.0f,  1.0f,  1.0f,  1.0f, 1.0f, 1.0f,  0.25f, 0.6666666666f,
-     1.0f, -1.0f,  1.0f,  1.0f, 1.0f, 1.0f,  0.25f, 0.3333333333f,
-
-    -1.0f, -1.0f, -1.0f,  1.0f, 1.0f, 1.0f,  0.75f, 0.3333333333f,
-    -1.0f,  1.0f, -1.0f,  1.0f, 1.0f, 1.0f,  0.75f, 0.6666666666f,
-     1.0f,  1.0f, -1.0f,  1.0f, 1.0f, 1.0f,  0.50f, 0.6666666666f,
-     1.0f, -1.0f, -1.0f,  1.0f, 1.0f, 1.0f,  0.50f, 0.3333333333f
-};
-
-float lightSourceBoxVertices[] = 
-{
-    +1.0f,  1.0f, -1.0f,  1.0f, 1.0f, 1.0f,
-    -1.0f,  1.0f, -1.0f,  1.0f, 1.0f, 1.0f,
-    -1.0f,  1.0f,  1.0f, 1.0f, 1.0f, 1.0f,
-
-     +1.0f,  1.0f,  1.0f, 1.0f, 1.0f, 1.0f,
-    +1.0f, -1.0f,  1.0f, 1.0f, 1.0f, 1.0f,
-    +1.0f,  1.0f,  1.0f, 1.0f, 1.0f, 1.0f,
-
-    -1.0f,  1.0f,  1.0f, 1.0f, 1.0f, 1.0f,
-    -1.0f, -1.0f,  1.0f, 1.0f, 1.0f, 1.0f,
-    -1.0f, -1.0f,  1.0f, 1.0f, 1.0f, 1.0f,
-
-    -1.0f,  1.0f,  1.0f, 1.0f, 1.0f, 1.0f,
-    -1.0f,  1.0f, -1.0f, 1.0f, 1.0f, 1.0f,
-    -1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f,
-
-    -1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f,
-    +1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f,
-    +1.0f, -1.0f,  1.0f, 1.0f, 1.0f, 1.0f,
-
-    -1.0f, -1.0f,  1.0f, 1.0f, 1.0f, 1.0f,
-    +1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f,
-    +1.0f,  1.0f, -1.0f, 1.0f, 1.0f, 1.0f,
-
-    +1.0f,  1.0f,  1.0f, 1.0f, 1.0f, 1.0f,
-    +1.0f, -1.0f,  1.0f, 1.0f, 1.0f, 1.0f,
-    -1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f,
-
-    -1.0f,  1.0f, -1.0f, 1.0f, 1.0f, 1.0f,
-    +1.0f,  1.0f, -1.0f, 1.0f, 1.0f, 1.0f,
-    +1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f,
-
-};
-
-float boxWithNormal[] = {
-    0.0f,  0.0f, -1.0f,
-    0.0f,  0.0f, -1.0f, 
-    0.0f,  0.0f, -1.0f, 
-    0.0f,  0.0f, -1.0f, 
-    0.0f,  0.0f, -1.0f, 
-    0.0f,  0.0f, -1.0f, 
-
-    0.0f,  0.0f, 1.0f,
-    0.0f,  0.0f, 1.0f,
-    0.0f,  0.0f, 1.0f,
-    0.0f,  0.0f, 1.0f,
-    0.0f,  0.0f, 1.0f,
-    0.0f,  0.0f, 1.0f,
-
-    -1.0f,  0.0f,  0.0f,
-    -1.0f,  0.0f,  0.0f,
-    -1.0f,  0.0f,  0.0f,
-    -1.0f,  0.0f,  0.0f,
-    -1.0f,  0.0f,  0.0f,
-    -1.0f,  0.0f,  0.0f,
-
-    1.0f,  0.0f,  0.0f,
-    1.0f,  0.0f,  0.0f,
-    1.0f,  0.0f,  0.0f,
-    1.0f,  0.0f,  0.0f,
-    1.0f,  0.0f,  0.0f,
-    1.0f,  0.0f,  0.0f,
-
-    0.0f, -1.0f,  0.0f,
-    0.0f, -1.0f,  0.0f,
-    0.0f, -1.0f,  0.0f,
-    0.0f, -1.0f,  0.0f,
-    0.0f, -1.0f,  0.0f,
-    0.0f, -1.0f,  0.0f,
-
-    0.0f,  1.0f,  0.0f,
-    0.0f,  1.0f,  0.0f,
-    0.0f,  1.0f,  0.0f,
-    0.0f,  1.0f,  0.0f,
-    0.0f,  1.0f,  0.0f,
-    0.0f,  1.0f,  0.0f
-};
-
-std::vector<float> testVec = readFileToVector<float>(getProjectPath("assets/data/test.txt"), ',');
-
-std::cout << '\n';
-for(int i = 0; i < testVec.size(); i++)
-{
-    std::cout << testVec[i] << '\n';
-}
 
 std::shared_ptr<Mesh> boxPtr = std::make_shared<Mesh>(Shader(getProjectPath("assets/Shaders/unlit/defaultVertex.glsl"),getProjectPath("assets/Shaders/unlit/defaultFragment.glsl")),
             VAO(),
-            VBO(normalBoxVertices, sizeof(normalBoxVertices)),
+            VBO(normalBoxVertices.data(), normalBoxVertices.size()*sizeof(float)),
             EBO(boxIndices.data(), boxIndices.size()*sizeof(GLuint))
         );
 
 std::shared_ptr<Mesh> skyBoxPtr = std::make_shared<Mesh>(Shader(getProjectPath("assets/Shaders/unlit/defaultVertex.glsl"),getProjectPath("assets/Shaders/unlit/defaultFragment.glsl")),
             VAO(),
-            VBO(skyBoxVertices, sizeof(skyBoxVertices)),
+            VBO(skyBoxVertices.data(), skyBoxVertices.size() * sizeof(float)),
             EBO(boxIndices.data(), boxIndices.size()*sizeof(GLuint))
         );
 std::shared_ptr<Mesh> lightSourcePtr = std::make_shared<Mesh>(Shader(getProjectPath("assets/Shaders/unlit/defaultVertex.glsl"),getProjectPath("assets/Shaders/unlit/defaultFragment.glsl")),
             VAO(),
-            VBO(lightSourceBoxVertices, sizeof(lightSourceBoxVertices)),
+            VBO(lightSourceBoxVertices.data(), lightSourceBoxVertices.size() * sizeof(float)),
             EBO(boxIndices.data(), boxIndices.size()*sizeof(GLuint))
         );
 std::shared_ptr<Mesh> litBoxPtr = std::make_shared<Mesh>(Shader(getProjectPath("assets/Shaders/unlit/defaultVertex.glsl"),getProjectPath("assets/Shaders/lit/litFragment.glsl")),
             VAO(),
-            VBO(normalBoxVertices, sizeof(normalBoxVertices)),
+            VBO(normalBoxVertices.data(), normalBoxVertices.size()*sizeof(float)),
             EBO(boxIndices.data(), boxIndices.size()*sizeof(GLuint))
         );
 
