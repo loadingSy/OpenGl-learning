@@ -7,6 +7,30 @@
 #include <string>
 #include <vector>
 
+
+enum DATATYPE
+{
+    INT,
+    UINT,
+    FLOAT,
+};
+
+bool isCharAtStart(const char &c, const std::string& buffer);
+bool isCharAtEnd(const char &c, const std::string& buffer);
+bool isCharHasDuplicate(const char &c, const std::string& buffer);
+bool isCharNearOther(const char &c, const char &oC, const std::string& buffer);
+bool isCharADigit(const char &c);
+bool isBufferEmpty(const std::string &buffer);
+bool isCharInBuffer(const char &c, const std::string &buffer);
+bool isBufferHasDigit(const std::string& buffer);
+
+bool isBufferValid(DATATYPE type, const std::string& buffer);
+bool isFloatBufferHasInvalidChar(const std::string& buffer);
+bool isIntBufferHasInvalidChar(const std::string& buffer);
+bool isUintBufferHasInvalidChar(const std::string& buffer);
+
+
+
 std::string readFullFile(std::string filePath)
 {
     std::fstream file(filePath);
@@ -26,56 +50,119 @@ std::string readFullFile(std::string filePath)
 
 template <>
 std::vector<float> readFileToVector(const std::string &filePath, char delimiter)
-{
-    return std::vector<float>();
-}
-
-template <>
-std::vector<int> readFileToVector(const std::string &filePath, char delimiter)
-{
+{   
     std::fstream file(filePath, std::ios::in);
     if(!file.is_open())
     {
         std::cout << "\nError: couldnt read file(int) \"" << filePath << "\"\n";
-        return std::vector<int>();
+        return std::vector<float>();
     }
 
-    std::vector<int> dataVec;
+    std::vector<float> dataVec;
     std::string buffer;
 
     char c = ' ';
     while (file.get(c)) 
     {
-        if (c == delimiter || c == ' ' || c == '\n' || c == '\r')
+        if (c == delimiter)
         {
             if(!buffer.empty())
             {
-                if(buffer == "+" || buffer == "-")
-                {
-                    std::cout << "\nFound non digit in \"" << filePath << "\"\n";
-                    return dataVec;
-                }
+                bool accept = isBufferValid(DATATYPE::FLOAT, buffer);
+
+                if(accept)
+                    dataVec.push_back(std::stof(buffer));
+                else
+                    std::cout << "\nFailed to read float in buffer \"" << buffer << "\" in \"" << filePath << "\"\n";
                 
-                dataVec.push_back(std::stoul(buffer));
                 buffer.clear();
             }
-            
-            continue;
+            else 
+            {
+                std::cout << "\nFound empty elemnt in \"" << filePath << "\"\n";
+                buffer.clear();
+            }
         }
-        if(!std::isdigit(static_cast<unsigned char>(c)) && ((c != '+' && c != '-' ) || !buffer.empty()))
+        else 
         {
-            std::cout << "\nFound non digit in \"" << filePath << "\"\n";
-            return dataVec;
+            if(c != ' ' && c != '\n' && c != '\r' && c != '\t')
+            buffer += c;
         }
-        buffer += c; 
     }
     if(!buffer.empty())
-                dataVec.push_back(std::stoi(buffer));
+    {
+        bool accept = isBufferValid(DATATYPE::FLOAT, buffer);
+
+        if(accept)
+            dataVec.push_back(std::stof(buffer));
+        else
+            std::cout << "\nFailed to read float in buffer \"" << buffer << "\" in \"" << filePath << "\"\n";
+        
+        buffer.clear();
+    }
+
     if(file.eof())
         std::cout << "\nRead complete Successfully, \"" << filePath << "\"\n";
 
     return dataVec;
 }
+
+
+
+
+
+// template <>
+// std::vector<int> readFileToVector(const std::string &filePath, char delimiter)
+// {
+//     std::fstream file(filePath, std::ios::in);
+//     if(!file.is_open())
+//     {
+//         std::cout << "\nError: couldnt read file(int) \"" << filePath << "\"\n";
+//         return std::vector<int>();
+//     }
+
+//     std::vector<int> dataVec;
+//     std::string buffer;
+
+//     char c = ' ';
+//     while (file.get(c)) 
+//     {
+//         if (c == delimiter || c == ' ' || c == '\n' || c == '\r')
+//         {
+//             if(!buffer.empty())
+//             {
+//                 //for floats the rules are
+//                 //there must be only 1 f at max and it should be at the end
+//                 //there must be only 1 . at max and it shouldnt be at the end
+//                 //. and f shouldnt be near each other
+//                 //+ and - should be at the start
+
+//                 bool accept = true;
+//                 int fPos = buffer.find('f') || buffer.find('F');
+//                 int dotPos = buffer.find('.');
+
+//                 //if f isnt at end
+//                 if(fPos && fPos != buffer[buffer.size()-1]) accept = false;
+//                 //dot cases: 0.1, .1,  
+//                 if(dotPos && ((buffer[dotPos]) ))
+
+
+//                 dataVec.push_back(std::stoul(buffer));
+//                 buffer.clear();
+//             }
+//             else {
+//                 std::cout << "\nFound empty elemnt in \"" << filePath << "\"\n";
+//                 buffer.clear();
+//             }
+//         }
+//     }
+//     if(!buffer.empty())
+//                 dataVec.push_back(std::stoi(buffer));
+//     if(file.eof())
+//         std::cout << "\nRead complete Successfully, \"" << filePath << "\"\n";
+
+//     return dataVec;
+// }
 
 template <>
 std::vector<unsigned int> readFileToVector(const std::string &filePath, char delimiter)
@@ -118,3 +205,84 @@ std::vector<unsigned int> readFileToVector(const std::string &filePath, char del
     return dataVec;
     
 }
+
+
+bool isCharAtStart(const char &c, const std::string& buffer)
+{
+    return (buffer[0] == c);
+}
+bool isCharAtEnd(const char &c, const std::string& buffer)
+{
+    return (buffer[buffer.size()-1] == c);
+}
+bool isCharHasDuplicate(const char &c, const std::string& buffer)
+{
+    int count = 0;
+    for(char bufferC : buffer) 
+        if (bufferC == c)
+            count++;
+    return count > 1;
+}
+bool isCharNearOther(const char &c, const char &oC, const std::string& buffer)
+{
+    int cPos = buffer.find(c);
+    int oCPos = buffer.find(oC);
+    return cPos != -1 && oCPos != -1 && (cPos-oCPos == -1 || cPos-oCPos == 1);
+}
+bool isCharADigit(const char &c)
+{
+    return std::isdigit(static_cast<unsigned char>(c));
+}
+bool isBufferEmpty(const std::string &buffer)
+{
+    return buffer.empty();
+}
+bool isCharInBuffer(const char &c, const std::string &buffer)
+{
+    return buffer.find(c) != std::string::npos /*|| buffer.find(std::tolower(c))*/;
+}
+bool isBufferHasDigit(const std::string& buffer)
+{
+    for (char c : buffer) {
+        if (std::isdigit(static_cast<unsigned char>(c))) return true;
+    }
+    return false;
+}
+
+bool isBufferValid(DATATYPE type, const std::string& buffer)
+{
+    if(type == DATATYPE::FLOAT)
+    {
+        bool accept = true;
+        //if there is an f and there is one of these (the f isnt at the end) or (f is duplicated) or (the f is near a minus) or (the f is near a plus) 
+        if(isCharInBuffer('f', buffer) && (!isCharAtEnd('f', buffer) || isCharHasDuplicate('f', buffer) || isCharNearOther('f', '-', buffer) || isCharNearOther('f', '+', buffer))) accept = false;
+        //if there is a dot and there is one of these (the dot is at the end) or (the dot is near the f) or (there is another dot)
+        if(isCharInBuffer('.', buffer) && (isCharAtEnd('.', buffer) || isCharNearOther('.', 'f', buffer) || isCharHasDuplicate('.', buffer))) accept = false;
+        //if there is a minus and there is one of these (the minus isnt at the start) or (there is another minus) or (there is a plus)
+        if(isCharInBuffer('-', buffer) && (!isCharAtStart('-', buffer) || isCharHasDuplicate('-', buffer) || isCharInBuffer('+', buffer))) accept = false;
+        //if there is a plus and there is one of these (the plus isnt at the start) or (there is another plus) or (there is a minus)
+        if(isCharInBuffer('+', buffer) && (!isCharAtStart('+', buffer) || isCharHasDuplicate('+', buffer) || isCharInBuffer('-', buffer))) accept = false;
+        //if there is no digit
+        if(!isBufferHasDigit(buffer)) accept = false;
+        //if there is invalid character
+        if(isFloatBufferHasInvalidChar(buffer)) accept = false;
+
+        return accept;
+    }
+
+    return false;
+}
+
+bool isFloatBufferHasInvalidChar(const std::string& buffer)
+{
+    for (char c : buffer) {
+        // Allow digits, '.', '+', '-', 'f' (add "|| c == 'F'" if you want uppercase F allowed)
+        if (!std::isdigit(static_cast<unsigned char>(c)) && 
+            c != '.' && c != '+' && c != '-' && c != 'f' && c != 'F') {
+            return true;
+        }
+    }
+    return false;
+}
+bool isIntBufferHasInvalidChar(const std::string& buffer);
+bool isUintBufferHasInvalidChar(const std::string& buffer);
