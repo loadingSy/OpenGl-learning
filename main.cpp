@@ -257,7 +257,7 @@ float boxWithNormal[] = {
     0.0f,  1.0f,  0.0f
 };
 
-std::vector<int> testVec = readFileToVector<int>(getProjectPath("assets/data/test.txt"), ',');
+std::vector<float> testVec = readFileToVector<float>(getProjectPath("assets/data/test.txt"), ',');
 
 std::cout << '\n';
 for(int i = 0; i < testVec.size(); i++)
