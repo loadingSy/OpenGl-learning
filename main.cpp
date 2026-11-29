@@ -421,7 +421,6 @@ void mouse_callback(GLFWwindow* window, double xPos, double yPos)
 
     lastX = xPos;
     lasyY = yPos;
-    std::cout << "\nlastY: " << lasyY << "| lastX: " << lastX << '\n';
 }
 
 
