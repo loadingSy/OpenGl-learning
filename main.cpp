@@ -44,11 +44,10 @@
 
 
 
+
+
 template <typename T>
 void lerpValue(T &current, T target, T a);
-void linkFloatAttributes(std::shared_ptr<Mesh> mesh , std::initializer_list<int> attribs);
-void linkFloatAttributes(std::shared_ptr<Mesh> mesh , std::vector<int> attribs);
-Object createCubeObject(std::shared_ptr<Mesh> mesh, std::initializer_list<int> attribs);
 
 
 //glfw
@@ -151,12 +150,12 @@ std::shared_ptr<Mesh> litBoxPtr = std::make_shared<Mesh>(Shader(getProjectPath("
 #define BOXESCOUNT 6
     Box boxes[BOXESCOUNT] = 
     {
-        Box(boxPtr, {3,3,2}, Image(getProjectPath("assets/textures/toms.jpg"), 4)),
-        Box(boxPtr, {3,3,2}, Image(getProjectPath("assets/textures/basboos.jpg"), 4)),
-        Box(boxPtr, {3,3,2}, Image(getProjectPath("assets/textures/qalbi.jpg"), 4)),
-        Box(skyBoxPtr, {3,3,2}, Image(getProjectPath("assets/textures/skyBox.png"), 4, GL_NEAREST)),
-        Box(lightSourcePtr, {3, 3}),
-        Box(litBoxPtr, {3,3,2}, Image(getProjectPath("assets/textures/bigBasboos.jpg"), 4))
+        Box(boxPtr, {{0,3,true},{1,3,true},{2,2,true}}, Image(getProjectPath("assets/textures/toms.jpg"), 4)),
+        Box(boxPtr, {{0,3,true},{1,3,true},{2,2,true}}, Image(getProjectPath("assets/textures/basboos.jpg"), 4)),
+        Box(boxPtr, {{0,3,true},{1,3,true},{2,2,true}}, Image(getProjectPath("assets/textures/qalbi.jpg"), 4)),
+        Box(skyBoxPtr, {{0,3,true},{1,3,true},{2,2,true}}, Image(getProjectPath("assets/textures/skyBox.png"), 4, GL_NEAREST)),
+        Box(lightSourcePtr, {{0,3,true},{1,3,true}}),
+        Box(litBoxPtr, {{0,3,true},{1,3,true},{2,2,true}}, Image(getProjectPath("assets/textures/bigBasboos.jpg"), 4))
 
     };
     boxes[4].name = "Light Source";
@@ -424,42 +423,7 @@ void mouse_callback(GLFWwindow* window, double xPos, double yPos)
 }
 
 
-void linkFloatAttributes(std::shared_ptr<Mesh> mesh , std::initializer_list<int> attribs)
-{
-    size_t attribsSize = attribs.size();
-    int overall = 0;
-    for(int n = 0; n < attribsSize; n++)
-        overall += attribs.begin()[n];
 
-    int untillNow = 0;
-    for(int n = 0; n < attribsSize; n++)
-    {
-        mesh->linkAttribute(n, attribs.begin()[n], GL_FLOAT, overall * sizeof(float), (void*)(untillNow *sizeof(float)));
-        untillNow += attribs.begin()[n];
-    }
-}
-
-void linkFloatAttributes(std::shared_ptr<Mesh> mesh , std::vector<int> attribs)
-{
-    size_t attribsSize = attribs.size();
-    int overall = 0;
-    for(int n = 0; n < attribsSize; n++)
-        overall += attribs[n];
-
-    int untillNow = 0;
-    for(int n = 0; n < attribsSize; n++)
-    {
-        mesh->linkAttribute(n, attribs[n], GL_FLOAT, overall * sizeof(float), (void*)(untillNow *sizeof(float)));
-        untillNow += attribs[n];
-    }
-}
-
-Object createCubeObject(std::shared_ptr<Mesh> mesh, std::initializer_list<int> attribs)
-{
-    Object obj(mesh, vector3(0), vector3(0), vector3(1));
-    linkFloatAttributes(mesh, attribs);
-    return obj;
-}
 
 template <typename T>
 void lerpValue(T &current, T target, T a)
