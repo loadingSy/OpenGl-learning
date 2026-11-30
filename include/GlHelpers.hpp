@@ -1,7 +1,7 @@
 #include "Mesh.hpp"
 #include <memory>
 
-struct FloatAttribSpec
+struct AttribSpec
 {
     int location;
     int components;
@@ -9,4 +9,4 @@ struct FloatAttribSpec
 };
 
 
-void linkFloatAttributes(std::shared_ptr<Mesh> mesh, std::initializer_list<FloatAttribSpec> attribs);
+void linkFloatAttributes(std::shared_ptr<Mesh> mesh, std::initializer_list<AttribSpec> attribs);

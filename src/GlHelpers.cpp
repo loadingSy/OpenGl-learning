@@ -2,7 +2,7 @@
 #include "Mesh.hpp"
 #include <memory>
 
-void linkFloatAttributes(std::shared_ptr<Mesh> mesh, std::initializer_list<FloatAttribSpec> attribs)
+void linkFloatAttributes(std::shared_ptr<Mesh> mesh, std::initializer_list<AttribSpec> attribs)
 {
     int strideFloats = 0;
     for (const auto& attrib : attribs)
