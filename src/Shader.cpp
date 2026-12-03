@@ -3,7 +3,16 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <glm/gtc/type_ptr.hpp>
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/euler_angles.hpp>
 #include "../include/FileReader.hpp"
+
+// #define DEBUG_UNIFORM_LOGS
+
+#ifdef DEBUG_UNIFORM_LOGS 
+#include <iostream>
+#endif
 
 Shader::Shader(std::string vertexShaderFile, std::string fragmentShaderFile)
 {
@@ -109,8 +118,79 @@ void Shader::destroy()
     glDeleteProgram(id);
 }
 
-
-GLuint Shader::getUniformLocation(const char* name)
+GLuint Shader::getUniformLocation(const char *name,const bool cache)
 {
-    return glGetUniformLocation(id, name);
+    bool found = uniformsLookup.find(name) != std::end(uniformsLookup);
+    
+    if(found)
+        return uniformsLookup[name];
+
+    GLuint uId = glGetUniformLocation(id, name);
+
+    if(cache)
+        uniformsLookup[name] = uId;
+
+    return uId;
+}
+
+template<>
+void Shader::setUniform(const char *name, float value, bool useShader)
+{
+    if(useShader)
+        use();
+
+    #ifdef DEBUG_UNIFORM_LOGS
+    std::cout << "\nfloat, genius right?..  " << value << '\n';
+    #endif
+
+    glUniform1f(getUniformLocation(name), value);
+}
+template<>
+void Shader::setUniform(const char *name, int value, bool useShader)
+{
+    if(useShader)
+        use();
+
+    #ifdef DEBUG_UNIFORM_LOGS
+    std::cout << "\nint, genius right?..  " << value << '\n';
+    #endif
+
+    glUniform1i(getUniformLocation(name), value);
+}
+template<>
+void Shader::setUniform(const char *name, glm::mat4 value, bool useShader)
+{
+    if(useShader)
+        use();
+
+    #ifdef DEBUG_UNIFORM_LOGS    
+    std::cout << "\nmatrix, genius right?..  \n";
+    #endif
+
+    glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, glm::value_ptr(value));
+}
+
+template<>
+void Shader::setUniform(const char *name, glm::vec3 value, bool useShader)
+{
+    if(useShader)
+        use();
+
+    #ifdef DEBUG_UNIFORM_LOGS    
+    std::cout << "\vec3, genius right?..  \n";
+    #endif
+
+    glUniform3fv(getUniformLocation(name), 1, glm::value_ptr(value));
+}
+template<>
+void Shader::setUniform(const char *name, bool value, bool useShader)
+{
+    if(useShader)
+        use();
+
+    #ifdef DEBUG_UNIFORM_LOGS
+    std::cout << "\nint, genius right?..  " << value << '\n';
+    #endif
+
+    glUniform1i(getUniformLocation(name), value);
 }
