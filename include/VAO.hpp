@@ -12,7 +12,8 @@ class VAO
         void bind();
         void unBind();
 
-        void linkAttribute(VBO &vbo, GLuint layout, GLint numComponents, GLenum type, GLsizei stride, const void* offset);
+        void linkAttribute(VBO vbo, GLuint layout, GLint numComponents, GLenum type, GLsizei stride, const void* offset);
+        void linkAttribute(GLuint vboId, GLuint layout, GLint numComponents, GLenum type, GLsizei stride, const void* offset);
 
 
         VAO &operator=(VAO&& other)

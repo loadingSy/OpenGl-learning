@@ -22,7 +22,7 @@ void VAO::unBind()
     glBindVertexArray(0);
 }
 
-void VAO::linkAttribute(VBO &vbo, GLuint layout, GLint numComponents, GLenum type, GLsizei stride, const void* offset)
+void VAO::linkAttribute(VBO vbo, GLuint layout, GLint numComponents, GLenum type, GLsizei stride, const void* offset)
 {
     bind();
     vbo.bind();
@@ -30,5 +30,15 @@ void VAO::linkAttribute(VBO &vbo, GLuint layout, GLint numComponents, GLenum typ
     glEnableVertexAttribArray(layout);    
     unBind();
     vbo.unBind();
+}
+
+void VAO::linkAttribute(GLuint vboId, GLuint layout, GLint numComponents, GLenum type, GLsizei stride, const void* offset)
+{
+    bind();
+    glBindBuffer(GL_ARRAY_BUFFER, vboId);
+    glVertexAttribPointer(layout, numComponents, type, GL_FALSE, stride, offset);
+    glEnableVertexAttribArray(layout);    
+    unBind();
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
