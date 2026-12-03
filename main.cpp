@@ -5,9 +5,7 @@
 #include "glfw/include/GLFW/glfw3.h"
 #include <cmath>
 #include <cstddef>
-#include <initializer_list>
 #include <iostream>
-#include <iterator>
 #include <math.h>
 #include <memory>
 #include <minwindef.h>
