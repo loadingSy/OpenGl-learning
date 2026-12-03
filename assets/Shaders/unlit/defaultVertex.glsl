@@ -6,6 +6,7 @@ layout (location = 3) in vec3 aNormals;
 
 out vec2 textCoord;
 out vec3 normals;
+out vec3 fragPos;
 
 uniform mat4 model;
 uniform mat4 view;
@@ -19,4 +20,5 @@ void main()
     vertexColor = aColor;
     textCoord = aTextCoord;
     normals = aNormals;
+    fragPos = vec3(model * vec4(aPos,1.0));
 }
