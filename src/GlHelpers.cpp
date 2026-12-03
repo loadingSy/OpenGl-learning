@@ -15,7 +15,8 @@ void linkFloatAttributes(std::shared_ptr<Mesh> mesh, std::initializer_list<Attri
     {
         if (attrib.enabled)
         {
-            mesh->linkAttribute(
+            mesh->getVAO()->linkAttribute(
+                mesh->vboId,
                 attrib.location,
                 attrib.components,
                 GL_FLOAT,
@@ -40,7 +41,8 @@ void linkFloatAttributes(std::shared_ptr<Mesh> mesh, std::vector<AttribSpec> att
     {
         if (attrib.enabled)
         {
-            mesh->linkAttribute(
+            mesh->getVAO()->linkAttribute(
+                mesh->vboId,
                 attrib.location,
                 attrib.components,
                 GL_FLOAT,
