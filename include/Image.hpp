@@ -35,6 +35,28 @@ class Image
             other.colorChannels = 0;
         }
 
+        Image& operator=(Image &&v)
+        {
+            if (this == &v) return *this;
+
+            this->colorChannels = v.colorChannels;
+            this->height = v.height;
+            this->id = v.id;
+            this->imgBuffer = v.imgBuffer;
+            this->imgPath = v.imgPath;
+            this->width = v.width;
+            
+            v.id = 0;
+            v.imgBuffer = nullptr;
+            v.imgPath = "";
+            v.height = 0;
+            v.width = 0;
+            v.colorChannels = 0;
+
+            
+            return *this;
+        }
+
         std::string imgPath;
         GLint width, height, colorChannels;
     private:
