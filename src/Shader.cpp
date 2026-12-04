@@ -7,6 +7,7 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/euler_angles.hpp>
 #include "../include/FileReader.hpp"
+#include "Vector.hpp"
 
 // #define DEBUG_UNIFORM_LOGS
 
@@ -195,6 +196,19 @@ void Shader::setUniform(const char *name, glm::vec3 value, bool useShader)
     #endif
 
     glUniform3fv(getUniformLocation(name), 1, glm::value_ptr(value));
+}
+
+template<>
+void Shader::setUniform(const char *name, vector3 value, bool useShader)
+{
+    if(useShader)
+        use();
+
+    #ifdef DEBUG_UNIFORM_LOGS    
+    std::cout << "\vec3, genius right?..  \n";
+    #endif
+
+    glUniform3fv(getUniformLocation(name), 1, &value.x);
 }
 template<>
 void Shader::setUniform(const char *name, bool value, bool useShader)
