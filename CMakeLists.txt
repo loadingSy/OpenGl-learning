@@ -29,7 +29,6 @@ add_executable(ThisGame
     src/Vector.cpp
     src/Camera.cpp
     src/Object.cpp
-    src/Box.cpp
     src/GlHelpers.cpp
     src/Material.cpp
     
