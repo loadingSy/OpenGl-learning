@@ -3,6 +3,7 @@
 #include "imgui/backends/imgui_impl_glfw.h"
 #include "glad/glad.h"
 #include "glfw/include/GLFW/glfw3.h"
+#include <GL/gl.h>
 #include <cmath>
 #include <cstddef>
 #include <iostream>
@@ -12,7 +13,6 @@
 #include <string.h>
 #include <string>
 #include "imgui/imgui.h"
-#include "include/Box.hpp"
 #include "include/Camera.hpp"
 #include "include/EBO.hpp"
 #include "include/FilePaths.hpp"
@@ -33,7 +33,6 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/string_cast.hpp>
 #include "Object.hpp"
-#include "Box.hpp"
 #include "FileReader.hpp"
 #define DEBUG_UNIFORM_LOGS
 
@@ -107,92 +106,33 @@ int main()
     ImGui_ImplGlfw_InitForOpenGL(mainWin, true);
     ImGui_ImplOpenGL3_Init();
 
-    
-// std::vector<float> testVec = readFileToVector<float>(getProjectPath("assets/data/test.txt"), ',');
+    std::vector<float> boxVertices = readFileToVector<float>(getProjectPath("assets/data/fullBoxVerticesData.txt"), ',');
+    std::vector<GLuint> boxIndices = readFileToVector<GLuint>(getProjectPath("assets/data/boxIndices.txt"), ',');
 
-// std::cout << '\n';
-// for(int i = 0; i < testVec.size(); i++)
-// {
-//     std::cout << testVec[i] << '\n';
-// }
+    std::shared_ptr<Mesh> boxMesh = std::make_shared<Mesh>(
+        Mesh(
+                boxVertices.data(), boxVertices.size() * sizeof(float),
+                boxIndices.data(), boxIndices.size() * sizeof(GLuint)
+            )
+    );
 
-std::vector<float> boxWithNormal = readFileToVector<float>(getProjectPath("assets/data/boxWithNormal.txt"), ',');
-std::vector<float> skyBoxVertices = readFileToVector<float>(getProjectPath("assets/data/skyBoxVertices.txt"), ',');
-std::vector<float> normalBoxVertices = readFileToVector<float>(getProjectPath("assets/data/normalBoxVertices.txt"), ',');
-std::vector<GLuint> boxIndices = static_cast<std::vector<GLuint>>(readFileToVector<unsigned int>(getProjectPath("assets/data/boxIndices.txt"), ','));
-std::vector<float> lightSourceBoxVertices = readFileToVector<float>(getProjectPath("assets/data/lightSourceBoxVertices.txt"), ',');
-std::vector<float> fullBoxData = readFileToVector<float>(getProjectPath("assets/data/fullBoxVerticesData.txt"), ',');
+    std::shared_ptr<Shader> unlitShader = std::make_shared<Shader>(
+        Shader(
+            getProjectPath("assets/Shaders/unlit/defaultVertex.glsl"),
+            getProjectPath("assets/Shaders/unlit/defaultFragment.glsl")
+        )
+    );
 
-std::shared_ptr<Mesh> boxPtr = std::make_shared<Mesh> (
-            VAO(),
-            VBO(normalBoxVertices.data(), normalBoxVertices.size()*sizeof(float)),
-            EBO(boxIndices.data(), boxIndices.size()*sizeof(GLuint))
-        );
+    Image boxImage = Image(
+        getProjectPath("assets/textures/box.png"), 4
+    );
+    boxImage.bind(GL_TEXTURE0);
 
-std::shared_ptr<Mesh> skyBoxPtr = std::make_shared<Mesh>(
-            VAO(),
-            VBO(skyBoxVertices.data(), skyBoxVertices.size() * sizeof(float)),
-            EBO(boxIndices.data(), boxIndices.size()*sizeof(GLuint))
-        );
-std::shared_ptr<Mesh> lightSourcePtr = std::make_shared<Mesh>(
-            VAO(),
-            VBO(lightSourceBoxVertices.data(), lightSourceBoxVertices.size() * sizeof(float)),
-            EBO(boxIndices.data(), boxIndices.size()*sizeof(GLuint))
-        );
-std::shared_ptr<Mesh> litBoxPtr = std::make_shared<Mesh>(
-            VAO(),
-            VBO(boxWithNormal.data(), boxWithNormal.size()*sizeof(float)),
-            EBO(boxIndices.data(), boxIndices.size()*sizeof(GLuint))
-        );
-        
-std::shared_ptr<Mesh> fullBoxPtr = std::make_shared<Mesh>(
-            VAO(),
-            VBO(fullBoxData.data(), fullBoxData.size()*sizeof(float)),
-            EBO(boxIndices.data(), boxIndices.size()*sizeof(GLuint))
-        );
+    Material boxMaterial(unlitShader, &boxImage, vector3(1,1,1));
 
+    Object boxObj(boxMesh, unlitShader, boxMaterial);
 
-
-
-std::shared_ptr<Shader> UnLitShader = std::make_shared<Shader>(getProjectPath("assets/Shaders/unlit/defaultVertex.glsl"), getProjectPath("assets/Shaders/unlit/defaultFragment.glsl"));
-std::shared_ptr<Shader> LitShader = std::make_shared<Shader>(getProjectPath("assets/Shaders/unlit/defaultVertex.glsl"), getProjectPath("assets/Shaders/lit/litFragment.glsl"));
-
-
-std::vector<Box> boxObjects;
-
-Image basboosImage(getProjectPath("assets/textures/basboos.jpg"), 4);
-Material baseMaterial;
-baseMaterial.image = &basboosImage;
-
-
-
-boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), baseMaterial, ObjectFlags::Lit | ObjectFlags::Color | ObjectFlags::Image));
-boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), baseMaterial, ObjectFlags::Color));
-boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), baseMaterial, ObjectFlags::Color));
-boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), baseMaterial));
-
-
-boxObjects[0].material.image = &basboosImage;
-boxObjects[0].material.image->bind(GL_TEXTURE0);
-    std::vector<std::string> imguiBoxesHeaderNames;
-
-    for(int i = 0; i < boxObjects.size(); i++)
-    {
-
-
-        linkFloatAttributes(boxObjects[i].obj.mesh->getVAO(), boxObjects[i].obj.mesh->getVBO(), boxObjects[i].obj.mesh->attribsList);
-
-        //image
-        if(boxObjects[i].hasImage)
-        {
-            boxObjects[i].obj.shader->setUniform("imgId", GL_TEXTURE0+i, true);
-            boxObjects[i].material.image->bind(GL_TEXTURE0 + i);
-        }
-
-
-        boxObjects[i].obj.changePos(vector3(0, i*2, 0));
-
-    }
+    linkFloatAttributes(boxMesh->getVAO(), boxMesh->getVBO(), boxMesh->attribsList);
 
     //View Setup
     glm::mat4 projection(1.0f);
@@ -212,14 +152,6 @@ boxObjects[0].material.image->bind(GL_TEXTURE0);
 
     glEnable(GL_DEPTH_TEST);
     glClearColor(0.1,0.1,0.1, 0);
-
-
-    for(int i = 0; i < boxObjects.size(); i++)
-        {
-            const char *boxNamePrefix = boxObjects[i].name != "" ? boxObjects[i].name.c_str() : "Box ";
-            imguiBoxesHeaderNames.push_back(std::string(boxNamePrefix) + std::to_string(i+1));
-        }
-
     
     while (!glfwWindowShouldClose(mainWin)) 
     {
@@ -267,7 +199,9 @@ boxObjects[0].material.image->bind(GL_TEXTURE0);
         projection = glm::perspective(glm::radians(fov), (float)mainWinWidth/mainWinHeight, 0.01f, 10000.0f);
 
         
-            
+        boxObj.mesh->getVAO()->bind();
+        boxObj.material.applyUniforms();
+        boxObj.render(mainCam.getMatrix(), projection);
 
         //Imgui Ui
         static std::string fpsCounter = "Fps: " + std::to_string(1/deltaTime);
@@ -280,37 +214,37 @@ boxObjects[0].material.image->bind(GL_TEXTURE0);
             fpsCounterC_str = fpsCounter.c_str();
         }
 
-        for(int i = 0; i < boxObjects.size(); i++)
-        {
-            Box *curBox = &boxObjects[i];
-            //Rendering
-            if(renderBox)
-            {
-                boxObjects[i].material.image->bind(GL_TEXTURE0 + i);
-                curBox->obj.shader->use();
-                curBox->obj.mesh->getVAO()->bind();
-                curBox->material.applyUniforms();
-                if(curBox->isLit)
-                {
-                    curBox->obj.shader->setUniform("lightColor", glm::vec3(0.5,0.5,0.5));
-                    curBox->obj.shader->setUniform("lightPos", boxObjects[4].obj.position);
-                }
+        // for(int i = 0; i < boxObjects.size(); i++)
+        // {
+        //     Box *curBox = &boxObjects[i];
+        //     //Rendering
+        //     if(renderBox)
+        //     {
+        //         boxObjects[i].material.image->bind(GL_TEXTURE0 + i);
+        //         curBox->obj.shader->use();
+        //         curBox->obj.mesh->getVAO()->bind();
+        //         curBox->material.applyUniforms();
+        //         if(curBox->isLit)
+        //         {
+        //             curBox->obj.shader->setUniform("lightColor", glm::vec3(0.5,0.5,0.5));
+        //             curBox->obj.shader->setUniform("lightPos", boxObjects[4].obj.position);
+        //         }
 
-                curBox->obj.render(mainCam.getMatrix(), projection);
+        //         curBox->obj.render(mainCam.getMatrix(), projection);
 
-            }
-            ImGui::PushID(i); 
-            if (ImGui::CollapsingHeader(imguiBoxesHeaderNames[i].c_str()))
-            {
-                ImGui::SliderFloat3("Position", &curBox->obj.position.x, -5, 5);
-                ImGui::SliderFloat3("Rotation", &curBox->obj.rotation.x, -360, 360);
-                ImGui::SliderFloat3("Scale", &curBox->obj.scale.x, 0.1, 4);
-                ImGui::Checkbox("Render Image", &curBox->material.hasImage);
-                ImGui::Checkbox("Has color", &curBox->material.hasColor);
-            } 
+        //     }
+        //     ImGui::PushID(i); 
+        //     if (ImGui::CollapsingHeader(imguiBoxesHeaderNames[i].c_str()))
+        //     {
+        //         ImGui::SliderFloat3("Position", &curBox->obj.position.x, -5, 5);
+        //         ImGui::SliderFloat3("Rotation", &curBox->obj.rotation.x, -360, 360);
+        //         ImGui::SliderFloat3("Scale", &curBox->obj.scale.x, 0.1, 4);
+        //         ImGui::Checkbox("Render Image", &curBox->material.hasImage);
+        //         ImGui::Checkbox("Has color", &curBox->material.hasColor);
+        //     } 
 
-            ImGui::PopID();
-        }
+        //     ImGui::PopID();
+        // }
 
         ImGui::Checkbox("Render Box", &renderBox);
         ImGui::Separator();
