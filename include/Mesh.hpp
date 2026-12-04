@@ -4,6 +4,7 @@
 #include "EBO.hpp"
 #include "VAO.hpp"
 #include <utility>
+#include "GlHelpers.hpp"
 
 class Mesh
 {
@@ -11,6 +12,14 @@ class Mesh
         GLuint vboId;
         GLuint vaoId;
         GLuint eboId;
+
+        std::vector<AttribSpec> attribsList = 
+        {
+            {0, 3, true},
+            {1, 3, true},
+            {2, 2, true},
+            {3, 3, true}
+        };
 
         void assignVertices(const GLfloat* vertices, GLsizeiptr size);
         void assignIndices(const GLuint *Indices, GLsizeiptr size);
