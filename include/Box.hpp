@@ -1,17 +1,15 @@
 #pragma once
 #include "Image.hpp"
+#include "Material.hpp"
 #include "Object.hpp"
-#include <initializer_list>
 #include <string>
 #include <utility>
-#include <vector>
-#include "GlHelpers.hpp"
 
 enum class ObjectFlags : std::uint32_t {
     None  = 0u,
-    Image = 1u << 0,
-    Lit   = 1u << 1,
-    Color = 1u << 2,
+    Color = 1u << 0,
+    Image = 1u << 1,
+    Lit   = 1u << 2,
 };
 
 constexpr ObjectFlags operator|(ObjectFlags a, ObjectFlags b) noexcept {
@@ -34,30 +32,30 @@ class Box
 {
     public:
     Object obj;
-    std::vector<AttribSpec> attribsList = 
-    {
-        {0, 3, true},
-        {1, 3, false},
-        {2, 2, false},
-        {3, 3, false}
-    };
+    
     std::string name;
 
-    Image image;
+    Material material;
+
     bool hasImage = false;
     bool isLit = false; 
     bool hasColor = false;
 
-    Box(Object &&pObj, ObjectFlags flags = ObjectFlags::None) : obj(std::move(pObj)), image(Image("", 0)), name("Box") 
+    Box(Object &&pObj, Material pMaterial, ObjectFlags flags = ObjectFlags::None) : obj(std::move(pObj)), name("Box"), material(pMaterial) 
     {
         hasImage = hasFlag(flags, ObjectFlags::Image);
         isLit = hasFlag(flags, ObjectFlags::Lit);
         hasColor = hasFlag(flags, ObjectFlags::Color);
 
-        if(hasColor)
-            attribsList[1].enabled = true;
-        if(hasImage)
-            attribsList[2].enabled = true;
+        material.shader = obj.shader;
+
+        material.hasColor = hasColor;
+        material.hasImage = hasImage;
+        
+        // if(hasImage)
+            
+        // if(isLit)
+            
     }
 
 };
