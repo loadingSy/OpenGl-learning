@@ -55,6 +55,8 @@ class vector3
     operator glm::vec3()const {
         return glm::vec3(x,y,z);
     }
+    vector3(const glm::vec3& v)
+        : x(v.x), y(v.y), z(v.z) {}
     
 };
 
