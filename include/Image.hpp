@@ -16,6 +16,7 @@ class Image
 {
     public:
         GLuint id;
+        int slotId;
         unsigned char *imgBuffer;
         Image(std::string imgPath, int setColorChannels, GLint filter = GL_LINEAR);
         ~Image();
@@ -25,8 +26,9 @@ class Image
         void bind(GLuint slot);
         void unBind();
 
-        Image(Image &&other) noexcept : id(other.id), imgBuffer(other.imgBuffer), imgPath(other.imgPath), width(other.width), height(other.height), colorChannels(other.colorChannels)
+        Image(Image &&other) noexcept : id(other.id), slotId(other.slotId), imgBuffer(other.imgBuffer), imgPath(other.imgPath), width(other.width), height(other.height), colorChannels(other.colorChannels)
         {
+            other.slotId = 0;
             other.id = 0;
             other.imgBuffer = nullptr;
             other.imgPath = "";
@@ -42,11 +44,13 @@ class Image
             this->colorChannels = v.colorChannels;
             this->height = v.height;
             this->id = v.id;
+            this->slotId = v.slotId;
             this->imgBuffer = v.imgBuffer;
             this->imgPath = v.imgPath;
             this->width = v.width;
             
             v.id = 0;
+            v.slotId = 0;
             v.imgBuffer = nullptr;
             v.imgPath = "";
             v.height = 0;

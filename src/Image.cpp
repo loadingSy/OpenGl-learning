@@ -55,7 +55,8 @@ void Image::bind(GLuint slot)
 {
     if(imgPath.empty())
         return;
-    glActiveTexture(GL_TEXTURE0 + slot);
+    glActiveTexture(slot);
+    slotId = slot;
     glBindTexture(GL_TEXTURE_2D, id);
 }
 
