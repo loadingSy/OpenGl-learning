@@ -4,32 +4,32 @@
 
 void Object::changePos(const glm::vec3 movementVector)
 {
-    position += movementVector;
+    transform.position += movementVector;
 }
 void Object::changePos(const vector3 movementVector)
 {
-    position += movementVector;
+    transform.position += movementVector;
 }
 
 void Object::changeRotation(const float yawRotation, const float pitchRotation, const float rollRotation)
 {
-    rotation.x += yawRotation;
-    rotation.y += pitchRotation;
-    rotation.z += rollRotation;
+    transform.rotation.x += yawRotation;
+    transform.rotation.y += pitchRotation;
+    transform.rotation.z += rollRotation;
 }
 
 void Object::changeRotation(const vector3 rotation)
 {
-    this->rotation += rotation;
+    this->transform.rotation += rotation;
 }
 
 
 
 glm::mat4 Object::getModelMatrix()
 {
-    glm::mat4 matrix = glm::translate(glm::mat4(1.0f), position);
-    matrix *= glm::yawPitchRoll(glm::radians(rotation.y), glm::radians(rotation.x), glm::radians(rotation.z));;
-    matrix *= glm::scale(glm::mat4(1), glm::vec3(scale));
+    glm::mat4 matrix = glm::translate(glm::mat4(1.0f), static_cast<glm::vec3>(transform.position));
+    matrix *= glm::yawPitchRoll(glm::radians(transform.rotation.y), glm::radians(transform.rotation.x), glm::radians(transform.rotation.z));;
+    matrix *= glm::scale(glm::mat4(1), glm::vec3(transform.scale));
     return matrix;
 }
 

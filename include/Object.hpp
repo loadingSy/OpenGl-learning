@@ -7,31 +7,25 @@
 #include "Mesh.hpp"
 #include <memory>
 #include "Shader.hpp"
+#include "Material.hpp"
+#include "Transform.hpp"
 
 class Object
 {
+
     public:
-        glm::vec3 position;
-        vector3 rotation;
-        vector3 scale;
+        Transform transform{vector3(0), vector3(0), vector3(1)};
 
         std::shared_ptr<Mesh> mesh;
+        Material material;
         std::shared_ptr<Shader> shader;
 
-        Object() : position(0), rotation(0), scale(1), shader(nullptr) {};
-        Object(std::shared_ptr<Mesh>(pMesh), std::shared_ptr<Shader>(pShader)) : mesh(std::move(pMesh)), shader(std::move(pShader)), position(0), rotation(0), scale(1) {};
-        Object(std::shared_ptr<Mesh>(pMesh), std::shared_ptr<Shader>(pShader), glm::vec3 pPosition) : mesh(std::move(pMesh)), shader(std::move(pShader)), position(pPosition), rotation(0), scale(1) {};
-        Object(std::shared_ptr<Mesh>(pMesh), std::shared_ptr<Shader>(pShader), vector3 pPosition) : mesh(std::move(pMesh)), shader(std::move(pShader)), position(pPosition), rotation(0), scale(1) {};
-        Object(std::shared_ptr<Mesh>(pMesh), std::shared_ptr<Shader>(pShader), glm::vec3 pPosition, vector3 pRotation) : mesh(std::move(pMesh)), shader(std::move(pShader)), position(pPosition), rotation(pRotation), scale(1) {};
-        Object(std::shared_ptr<Mesh>(pMesh), std::shared_ptr<Shader>(pShader), glm::vec3 pPosition, vector3 pRotation, vector3 pScale) : mesh(std::move(pMesh)), shader(std::move(pShader)), position(pPosition), rotation(pRotation), scale(pScale) {};
-        Object(glm::vec3 pPosition, std::shared_ptr<Shader>(pShader)) : position(pPosition), shader(std::move(pShader)), rotation(0), scale(1){};
-        Object(vector3 pPosition, std::shared_ptr<Shader>(pShader)) : position(pPosition), shader(std::move(pShader)), rotation(0), scale(1){};
-        Object(glm::vec3 pPosition, vector3 pRotation, std::shared_ptr<Shader>(pShader)) : position(pPosition), rotation(pRotation), shader(std::move(pShader)), scale(1){};
-        Object(vector3 pPosition, vector3 pRotation, std::shared_ptr<Shader>(pShader)) : position(pPosition), rotation(pRotation), shader(std::move(pShader)), scale(1){};
-        Object(glm::vec3 pPosition, vector3 pRotation, vector3 pScale, std::shared_ptr<Shader>(pShader)) : position(pPosition), rotation(pRotation), scale(pScale), shader(std::move(pShader)){};
-        Object(vector3 pPosition, vector3 pRotation, vector3 pScale, std::shared_ptr<Shader>(pShader)) : position(pPosition), rotation(pRotation), scale(pScale), shader(std::move(pShader)){};
-        
-        Object(Object &&other) noexcept : mesh(std::move(other.mesh)), shader(std::move(other.shader)), position(other.position),rotation(other.rotation), scale(other.scale) {}
+        Object(std::shared_ptr<Mesh> pMesh, std::shared_ptr<Shader> pShader) : mesh(pMesh), shader(pShader), material(Material(pShader)) {};
+        Object(std::shared_ptr<Mesh> pMesh, std::shared_ptr<Shader> pShader, Material pMaterial) : mesh(pMesh), shader(pShader), material(pMaterial) {}; 
+        Object(std::shared_ptr<Mesh> pMesh, std::shared_ptr<Shader> pShader, Material pMaterial, Transform pTransform) : mesh(pMesh), shader(pShader), material(pMaterial), transform(pTransform) {};
+
+
+        Object(Object &&other) noexcept : mesh(std::move(other.mesh)), shader(std::move(other.shader)), material(other.material), transform(other.transform) {}
         Object(const Object&) = delete;
         
         void render(glm::mat4 view,  glm::mat4 projection);
