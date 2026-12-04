@@ -157,6 +157,20 @@ void Shader::setUniform(const char *name, int value, bool useShader)
 
     glUniform1i(getUniformLocation(name), value);
 }
+
+template<>
+void Shader::setUniform(const char *name, GLuint value, bool useShader)
+{
+    if(useShader)
+        use();
+
+    #ifdef DEBUG_UNIFORM_LOGS
+    std::cout << "\nint, genius right?..  " << value << '\n';
+    #endif
+
+    glUniform1ui(getUniformLocation(name), value);
+}
+
 template<>
 void Shader::setUniform(const char *name, glm::mat4 value, bool useShader)
 {
