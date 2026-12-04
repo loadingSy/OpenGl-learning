@@ -112,58 +112,63 @@ std::vector<float> readFileToVector(const std::string &filePath, char delimiter)
 
 
 
-// template <>
-// std::vector<int> readFileToVector(const std::string &filePath, char delimiter)
-// {
-//     std::fstream file(filePath, std::ios::in);
-//     if(!file.is_open())
-//     {
-//         std::cout << "\nError: couldnt read file(int) \"" << filePath << "\"\n";
-//         return std::vector<int>();
-//     }
+std::vector<int> readFileToVector(const std::string &filePath, char delimiter)
+{
+    std::fstream file(filePath, std::ios::in);
+    if(!file.is_open())
+    {
+        std::cout << "\nError: couldnt read file(int) \"" << filePath << "\"\n";
+        return std::vector<int>();
+    }
 
-//     std::vector<int> dataVec;
-//     std::string buffer;
+    std::vector<int> dataVec;
+    std::string buffer;
 
-//     char c = ' ';
-//     while (file.get(c)) 
-//     {
-//         if (c == delimiter || c == ' ' || c == '\n' || c == '\r')
-//         {
-//             if(!buffer.empty())
-//             {
-//                 //for floats the rules are
-//                 //there must be only 1 f at max and it should be at the end
-//                 //there must be only 1 . at max and it shouldnt be at the end
-//                 //. and f shouldnt be near each other
-//                 //+ and - should be at the start
+    char c = ' ';
+    while (file.get(c)) 
+    {
+        if (c == delimiter)
+        {
+            if(!buffer.empty())
+            {
+                bool accept = isBufferValid(DATATYPE::TYPE_INT, buffer);
 
-//                 bool accept = true;
-//                 int fPos = buffer.find('f') || buffer.find('F');
-//                 int dotPos = buffer.find('.');
+                if(accept)
+                    dataVec.push_back(std::stof(buffer));
+                else
+                    std::cout << "\nFailed to read int in buffer \"" << buffer << "\" in \"" << filePath << "\"\n";
+                
+                buffer.clear();
+            }
+            else 
+            {
+                std::cout << "\nFound empty elemnt in \"" << filePath << "\"\n";
+                buffer.clear();
+            }
+        }
+        else 
+        {
+            if(c != ' ' && c != '\n' && c != '\r' && c != '\t')
+                buffer += c;
+        }
+    }
+    if(!buffer.empty())
+    {
+        bool accept = isBufferValid(DATATYPE::TYPE_UINT, buffer);
 
-//                 //if f isnt at end
-//                 if(fPos && fPos != buffer[buffer.size()-1]) accept = false;
-//                 //dot cases: 0.1, .1,  
-//                 if(dotPos && ((buffer[dotPos]) ))
+        if(accept)
+            dataVec.push_back(std::stof(buffer));
+        else
+            std::cout << "\nFailed to read int in buffer \"" << buffer << "\" in \"" << filePath << "\"\n";
+        
+        buffer.clear();
+    }
 
+    if(file.eof())
+        std::cout << "\nRead complete Successfully, \"" << filePath << "\"\n";
 
-//                 dataVec.push_back(std::stoul(buffer));
-//                 buffer.clear();
-//             }
-//             else {
-//                 std::cout << "\nFound empty elemnt in \"" << filePath << "\"\n";
-//                 buffer.clear();
-//             }
-//         }
-//     }
-//     if(!buffer.empty())
-//                 dataVec.push_back(std::stoi(buffer));
-//     if(file.eof())
-//         std::cout << "\nRead complete Successfully, \"" << filePath << "\"\n";
-
-//     return dataVec;
-// }
+    return dataVec;
+}
 
 template <>
 std::vector<unsigned int> readFileToVector(const std::string &filePath, char delimiter)
@@ -171,7 +176,7 @@ std::vector<unsigned int> readFileToVector(const std::string &filePath, char del
     std::fstream file(filePath, std::ios::in);
     if(!file.is_open())
     {
-        std::cout << "\nError: couldnt read file(int) \"" << filePath << "\"\n";
+        std::cout << "\nError: couldnt read file(uint) \"" << filePath << "\"\n";
         return std::vector<unsigned int>();
     }
 
@@ -213,7 +218,7 @@ std::vector<unsigned int> readFileToVector(const std::string &filePath, char del
         if(accept)
             dataVec.push_back(std::stof(buffer));
         else
-            std::cout << "\nFailed to read float in buffer \"" << buffer << "\" in \"" << filePath << "\"\n";
+            std::cout << "\nFailed to read uint in buffer \"" << buffer << "\" in \"" << filePath << "\"\n";
         
         buffer.clear();
     }
@@ -290,7 +295,12 @@ bool isBufferValid(DATATYPE type, const std::string& buffer)
         case TYPE_UINT:
             if(isUintBufferHasInvalidChar(buffer)) accept = false;
             return accept;    
-        
+            break;
+        case TYPE_INT:
+            if(isIntBufferHasInvalidChar(buffer)) accept = false;
+            if(isCharInBuffer('+', buffer) && (!isCharAtStart('+', buffer) || isCharHasDuplicate('+', buffer) || isCharInBuffer('-', buffer))) accept = false;
+            if(isCharInBuffer('-', buffer) && (!isCharAtStart('-', buffer) || isCharHasDuplicate('-', buffer) || isCharInBuffer('+', buffer))) accept = false;
+            return accept;
             break;
         default:
         break;
@@ -311,7 +321,16 @@ bool isFloatBufferHasInvalidChar(const std::string& buffer)
     }
     return false;
 }
-bool isIntBufferHasInvalidChar(const std::string& buffer);
+bool isIntBufferHasInvalidChar(const std::string& buffer)
+{
+    for (char c : buffer) { 
+        if (!std::isdigit(static_cast<unsigned char>(c)) && 
+            c != '+' && c != '-') {
+            return true;
+        }
+    }
+    return false;
+}
 bool isUintBufferHasInvalidChar(const std::string& buffer)
 {
     for (char c : buffer) {
