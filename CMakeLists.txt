@@ -31,6 +31,7 @@ add_executable(ThisGame
     src/Object.cpp
     src/Box.cpp
     src/GlHelpers.cpp
+    src/Material.cpp
     
     imgui/imgui.cpp
     imgui/imgui_draw.cpp
