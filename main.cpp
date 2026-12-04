@@ -17,6 +17,7 @@
 #include "include/EBO.hpp"
 #include "include/FilePaths.hpp"
 #include "include/FileReader.hpp"
+#include "include/Material.hpp"
 #include "include/Mesh.hpp"
 #include "include/Object.hpp"
 #include "include/Shader.hpp"
@@ -159,25 +160,33 @@ std::shared_ptr<Shader> LitShader = std::make_shared<Shader>(getProjectPath("ass
 
 std::vector<Box> boxObjects;
 
-boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), ObjectFlags::Color | ObjectFlags::Image));
-boxObjects[0].image = Image(getProjectPath("assets/textures/basboos.jpg"), 4);
-boxObjects[0].image.bind(GL_TEXTURE0);
-boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), ObjectFlags::Color));
-boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), ObjectFlags::Color));
+Image basboosImage(getProjectPath("assets/textures/basboos.jpg"), 4);
+Material baseMaterial;
+baseMaterial.image = &basboosImage;
 
+
+
+boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), baseMaterial, ObjectFlags::Lit | ObjectFlags::Color | ObjectFlags::Image));
+boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), baseMaterial, ObjectFlags::Color));
+boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), baseMaterial, ObjectFlags::Color));
+boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), baseMaterial));
+
+
+boxObjects[0].material.image = &basboosImage;
+boxObjects[0].material.image->bind(GL_TEXTURE0);
     std::vector<std::string> imguiBoxesHeaderNames;
 
     for(int i = 0; i < boxObjects.size(); i++)
     {
 
 
-        linkFloatAttributes(boxObjects[i].obj.mesh, boxObjects[i].attribsList);
+        linkFloatAttributes(boxObjects[i].obj.mesh->getVAO(), boxObjects[i].obj.mesh->getVBO(), boxObjects[i].obj.mesh->attribsList);
 
         //image
         if(boxObjects[i].hasImage)
         {
             boxObjects[i].obj.shader->setUniform("imgId", GL_TEXTURE0+i, true);
-            boxObjects[i].image.bind(GL_TEXTURE0 + i);
+            boxObjects[i].material.image->bind(GL_TEXTURE0 + i);
         }
 
 
@@ -264,7 +273,6 @@ boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), ObjectFlags::Color));
         static std::string fpsCounter = "Fps: " + std::to_string(1/deltaTime);
         static const char* fpsCounterC_str = fpsCounter.c_str();
 
-        // boxObjects[5].obj.shader->setUniform("lightPos", boxObjects[4].obj.position);
 
         if(newSecond)
         {
@@ -278,17 +286,15 @@ boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), ObjectFlags::Color));
             //Rendering
             if(renderBox)
             {
-                boxObjects[i].image.bind(GL_TEXTURE0 + i);
+                boxObjects[i].material.image->bind(GL_TEXTURE0 + i);
                 curBox->obj.shader->use();
                 curBox->obj.mesh->getVAO()->bind();
-                if(curBox->hasImage)
-                    curBox->obj.shader->setUniform("textureId", GL_TEXTURE0+i);
-
-                curBox->obj.shader->setUniform("hasImage", curBox->hasImage, true);
-                // if(isLit)
-                // {
-                //     obj.setUniform("lightColor", glm::vec3(0.5,0.5,0.5));
-                // }
+                curBox->material.applyUniforms();
+                if(curBox->isLit)
+                {
+                    curBox->obj.shader->setUniform("lightColor", glm::vec3(0.5,0.5,0.5));
+                    curBox->obj.shader->setUniform("lightPos", boxObjects[4].obj.position);
+                }
 
                 curBox->obj.render(mainCam.getMatrix(), projection);
 
@@ -299,7 +305,8 @@ boxObjects.push_back(Box(Object(fullBoxPtr, UnLitShader), ObjectFlags::Color));
                 ImGui::SliderFloat3("Position", &curBox->obj.position.x, -5, 5);
                 ImGui::SliderFloat3("Rotation", &curBox->obj.rotation.x, -360, 360);
                 ImGui::SliderFloat3("Scale", &curBox->obj.scale.x, 0.1, 4);
-                ImGui::Checkbox("Render Image", &curBox->hasImage);
+                ImGui::Checkbox("Render Image", &curBox->material.hasImage);
+                ImGui::Checkbox("Has color", &curBox->material.hasColor);
             } 
 
             ImGui::PopID();
