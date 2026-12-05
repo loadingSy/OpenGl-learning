@@ -58,6 +58,9 @@ class vector3
     vector3(const glm::vec3& v)
         : x(v.x), y(v.y), z(v.z) {}
     
+
+    bool isUniform() const {return x == y && y == z;}
+
 };
 
 
