@@ -51,12 +51,12 @@ Image::~Image()
     glDeleteTextures(1, &id);
 }
 
-void Image::bind(GLuint slot)
+void Image::bind(GLenum slot)
 {
     if(imgPath.empty())
         return;
     glActiveTexture(slot);
-    slotId = slot;
+    slotId = static_cast<GLint>(slot - GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, id);
 }
 

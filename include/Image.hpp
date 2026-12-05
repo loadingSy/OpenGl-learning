@@ -1,6 +1,7 @@
 #pragma once
 #include "stb_include.h"
 #include "glad/glad.h"
+#include <GL/gl.h>
 #include <string>
 
 // GLint img1W, img1H, img1ClrChnls;
@@ -16,14 +17,14 @@ class Image
 {
     public:
         GLuint id;
-        int slotId;
+        GLint slotId;
         unsigned char *imgBuffer;
         Image(std::string imgPath, int setColorChannels, GLint filter = GL_LINEAR);
         ~Image();
 
         void generateImage(int setColorChannels, GLint imgFilter);
         void generateImage(std::string imgPath, int setColorChannels, GLint imgFilter);
-        void bind(GLuint slot);
+        void bind(GLenum slot);
         void unBind();
 
         Image(Image &&other) noexcept : id(other.id), slotId(other.slotId), imgBuffer(other.imgBuffer), imgPath(other.imgPath), width(other.width), height(other.height), colorChannels(other.colorChannels)
