@@ -123,17 +123,35 @@ int main()
         )
     );
 
+    std::shared_ptr<Shader> litShader = std::make_shared<Shader>(
+        Shader(
+            getProjectPath("assets/Shaders/unlit/defaultVertex.glsl"),
+            getProjectPath("assets/Shaders/lit/litFragment.glsl")
+        )
+    );
+
     Image boxImage = Image(
         getProjectPath("assets/textures/box.png"), 4
     );
     boxImage.bind(GL_TEXTURE0);
 
-    Material boxMaterial(unlitShader, &boxImage, vector3(1,1,1));
+    Material boxMaterial(litShader, &boxImage, vector3(1,1,1));
+    Material lightSrcMaterial(unlitShader);
+    lightSrcMaterial.hasColor = true;
+    lightSrcMaterial.color = vector3(1,1,1);
 
-    Object boxObj(boxMesh, unlitShader, boxMaterial);
+    Object boxObj(boxMesh, litShader, boxMaterial);
+    Object lightSrcObj(boxMesh, unlitShader, lightSrcMaterial, Transform(vector3(0,4,0), vector3(0), vector3(1)));
+
+    std::vector<Object*> sceneBoxes;
+
+    sceneBoxes.push_back(&boxObj);
+    sceneBoxes.push_back(&lightSrcObj);
 
     linkFloatAttributes(boxMesh->getVAO(), boxMesh->getVBO(), boxMesh->attribsList);
-
+    
+    
+    
     //View Setup
     glm::mat4 projection(1.0f);
     float fov = 45.0f;
@@ -198,10 +216,15 @@ int main()
 
         projection = glm::perspective(glm::radians(fov), (float)mainWinWidth/mainWinHeight, 0.01f, 10000.0f);
 
-        
+        boxObj.shader->setUniform("lightPos", lightSrcObj.transform.position, true);
+        boxObj.shader->setUniform("lightColor", lightSrcObj.material.color);
         boxObj.mesh->getVAO()->bind();
         boxObj.material.applyUniforms();
         boxObj.render(mainCam.getMatrix(), projection);
+
+        lightSrcObj.mesh->getVAO()->bind();
+        lightSrcObj.material.applyUniforms();
+        lightSrcObj.render(mainCam.getMatrix(), projection);
 
         //Imgui Ui
         static std::string fpsCounter = "Fps: " + std::to_string(1/deltaTime);
@@ -214,37 +237,24 @@ int main()
             fpsCounterC_str = fpsCounter.c_str();
         }
 
-        // for(int i = 0; i < boxObjects.size(); i++)
-        // {
-        //     Box *curBox = &boxObjects[i];
-        //     //Rendering
-        //     if(renderBox)
-        //     {
-        //         boxObjects[i].material.image->bind(GL_TEXTURE0 + i);
-        //         curBox->obj.shader->use();
-        //         curBox->obj.mesh->getVAO()->bind();
-        //         curBox->material.applyUniforms();
-        //         if(curBox->isLit)
-        //         {
-        //             curBox->obj.shader->setUniform("lightColor", glm::vec3(0.5,0.5,0.5));
-        //             curBox->obj.shader->setUniform("lightPos", boxObjects[4].obj.position);
-        //         }
+        for(int i = 0; i < sceneBoxes.size(); i++)
+        {
+            Object *curBox = sceneBoxes[i];
+            
+            ImGui::PushID(i); 
+            std::string name = std::string("Box") + std::to_string(i);
+            if (ImGui::CollapsingHeader(name.c_str()))
+            {
+                ImGui::SliderFloat3("Position", &curBox->transform.position.x, -5, 5);
+                ImGui::SliderFloat3("Rotation", &curBox->transform.rotation.x, -360, 360);
+                ImGui::SliderFloat3("Scale", &curBox->transform.scale.x, 0.1, 4);
+                ImGui::Checkbox("Render Image", &curBox->material.hasImage);
+                ImGui::Checkbox("Has color", &curBox->material.hasColor);
+                ImGui::ColorEdit3("Color", &curBox->material.color.x);
+            } 
 
-        //         curBox->obj.render(mainCam.getMatrix(), projection);
-
-        //     }
-        //     ImGui::PushID(i); 
-        //     if (ImGui::CollapsingHeader(imguiBoxesHeaderNames[i].c_str()))
-        //     {
-        //         ImGui::SliderFloat3("Position", &curBox->obj.position.x, -5, 5);
-        //         ImGui::SliderFloat3("Rotation", &curBox->obj.rotation.x, -360, 360);
-        //         ImGui::SliderFloat3("Scale", &curBox->obj.scale.x, 0.1, 4);
-        //         ImGui::Checkbox("Render Image", &curBox->material.hasImage);
-        //         ImGui::Checkbox("Has color", &curBox->material.hasColor);
-        //     } 
-
-        //     ImGui::PopID();
-        // }
+            ImGui::PopID();
+        }
 
         ImGui::Checkbox("Render Box", &renderBox);
         ImGui::Separator();
