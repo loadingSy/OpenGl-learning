@@ -1,4 +1,5 @@
 #include "Material.hpp"
+#include <iostream>
 
 void Material::applyUniforms()
 {
