@@ -199,6 +199,19 @@ void Shader::setUniform(const char *name, glm::vec3 value, bool useShader)
 }
 
 template<>
+void Shader::setUniform(const char *name, glm::mat3 value, bool useShader)
+{
+    if(useShader)
+        use();
+
+    #ifdef DEBUG_UNIFORM_LOGS    
+    std::cout << "\vec3, genius right?..  \n";
+    #endif
+
+    glUniformMatrix3fv(getUniformLocation(name), 1, GL_FALSE, glm::value_ptr(value));
+}
+
+template<>
 void Shader::setUniform(const char *name, vector3 value, bool useShader)
 {
     if(useShader)
