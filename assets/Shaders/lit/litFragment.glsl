@@ -12,7 +12,7 @@ uniform vec3 tintColor;
 
 uniform vec3 lightPos;
 uniform vec3 lightColor;
-uniform mat3 normalMatrix;
+uniform mat3 normalMatrix = mat3(1.0);;
 
 
 void main()
