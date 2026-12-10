@@ -219,6 +219,8 @@ int main()
         boxObj.shader->setUniform("lightPos", lightSrcObj.transform.position, true);
         boxObj.shader->setUniform("lightColor", lightSrcObj.material.color);
         boxObj.shader->setUniform("cameraPos", mainCam.position);
+        boxObj.shader->setUniform("mat.ambientIntensity", boxObj.material.ambient);
+        boxObj.shader->setUniform("mat.specularPow", boxObj.material.specularPow);
         boxObj.mesh->getVAO()->bind();
         boxObj.material.applyUniforms();
         boxObj.render(mainCam.getMatrix(), projection);
@@ -252,6 +254,8 @@ int main()
                 ImGui::Checkbox("Render Image", &curBox->material.hasImage);
                 ImGui::Checkbox("Has color", &curBox->material.hasColor);
                 ImGui::ColorEdit3("Color", &curBox->material.color.x);
+                ImGui::SliderFloat("Ambient", &curBox->material.ambient, 0, 1);
+                ImGui::SliderFloat("Specular", &curBox->material.specularPow, 30, 180);
             } 
 
             ImGui::PopID();
