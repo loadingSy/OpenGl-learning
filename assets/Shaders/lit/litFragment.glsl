@@ -12,28 +12,33 @@ uniform vec3 tintColor;
 
 uniform vec3 lightPos;
 uniform vec3 lightColor;
+uniform vec3 cameraPos;
 uniform mat3 normalMatrix = mat3(1.0);;
 
+uniform mat4 model;
+uniform mat4 view;
 
 void main()
 {
-    vec3 resultNormals = normalMatrix * normals;
+    vec3 resultNormals = normalize(normalMatrix * normals);
+    vec3 lightDir = normalize(lightPos - fragPos);
+    vec3 viewDir = normalize(cameraPos - fragPos);
+    vec3 reflectedLightDir = reflect(-lightDir, resultNormals);
     float ambient = 0.3;
 
     vec4 baseColor = (hasColor) ? vec4(tintColor,1.0) : vec4(1.0, 1.0, 1.0, 1.0);
 
     baseColor = (hasImage) ? texture(textureId, textCoord) * baseColor : baseColor;
 
+    vec4 ambientVec = baseColor * ambient;
 
-    vec3 norm = normalize(resultNormals);
-    vec3 lightDir = normalize(lightPos - fragPos);
+    vec4 diffuseVec = baseColor * vec4(lightColor, 1.0) * max(dot(resultNormals, lightDir), 0.0);
 
-    float diff = max(dot(norm, lightDir), 0.0);
-    vec3 diffuse = diff * lightColor;
+    vec4 specularVec = pow(max(dot(reflectedLightDir, viewDir), 0.0), 60.0) * vec4(lightColor, 1.0);
 
-    baseColor = vec4((ambient + diffuse) , 1.0) * baseColor;
+    vec4 finalColor = ambientVec + diffuseVec + specularVec;
 
 
-    FragColor = baseColor;
+    FragColor = finalColor;
 
 }
