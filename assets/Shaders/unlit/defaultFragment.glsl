@@ -1,20 +1,26 @@
 #version 430 core
 out vec4 FragColor;
 
+struct Material
+{
+    bool hasImage;
+    bool hasColor;
+    vec3 tintColor;
+    sampler2D imageId;
+};
+
+uniform Material mat;
+
 in vec2 textCoord;
-uniform sampler2D textureId;
-uniform bool hasImage;
-uniform bool hasColor;
-uniform vec3 tintColor;
 
 
 void main()
 {
-    vec3 baseColor = (hasColor) ? tintColor : vec3(1.0, 1.0, 1.0);
+    vec3 baseColor = (mat.hasColor) ? mat.tintColor : vec3(1.0, 1.0, 1.0);
 
-    if(hasImage)
+    if(mat.hasImage)
     {
-        FragColor = texture(textureId, textCoord) * vec4(baseColor, 1.0);
+        FragColor = texture(mat.imageId, textCoord) * vec4(baseColor, 1.0);
     }
     else
     {
