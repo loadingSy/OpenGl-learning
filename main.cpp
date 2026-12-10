@@ -218,6 +218,7 @@ int main()
 
         boxObj.shader->setUniform("lightPos", lightSrcObj.transform.position, true);
         boxObj.shader->setUniform("lightColor", lightSrcObj.material.color);
+        boxObj.shader->setUniform("cameraPos", mainCam.position);
         boxObj.mesh->getVAO()->bind();
         boxObj.material.applyUniforms();
         boxObj.render(mainCam.getMatrix(), projection);
