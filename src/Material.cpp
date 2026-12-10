@@ -3,13 +3,12 @@
 void Material::applyUniforms()
 {
     shader->use();
-    shader->setUniform("hasColor", hasColor);
-    shader->setUniform("hasImage", hasImage);
+    shader->setUniform("mat.hasColor", hasColor);
+    shader->setUniform("mat.hasImage", hasImage);
 
     if(hasColor)
-        shader->setUniform("tintColor", color);
+        shader->setUniform("mat.tintColor", color);
     
     if(hasImage && image.has_value())
-        shader->setUniform("textureId", image.value()->slotId);
-
+        shader->setUniform("mat.imageId", image.value()->slotId);
 }
