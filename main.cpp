@@ -131,11 +131,20 @@ int main()
     );
 
     Image boxImage = Image(
-        getProjectPath("assets/textures/box.png"), 4
+        getProjectPath("assets/textures/container.png"), 4
     );
+    Image boxSpecular = Image(
+        getProjectPath("assets/textures/container_specular.png"), 4
+    );
+    Image boxEmission = Image(
+        getProjectPath("assets/textures/container_emission.jpg"), 4
+    );
+    
     boxImage.bind(GL_TEXTURE0);
+    boxSpecular.bind(GL_TEXTURE1);
+    boxEmission.bind(GL_TEXTURE2);
 
-    Material boxMaterial(litShader, &boxImage, vector3(1,1,1));
+    Material boxMaterial(litShader, &boxImage, &boxSpecular, &boxEmission);
     Material lightSrcMaterial(unlitShader);
     lightSrcMaterial.hasColor = true;
     lightSrcMaterial.color = vector3(1,1,1);
@@ -219,7 +228,8 @@ int main()
         boxObj.shader->setUniform("lightPos", lightSrcObj.transform.position, true);
         boxObj.shader->setUniform("lightColor", lightSrcObj.material.color);
         boxObj.shader->setUniform("cameraPos", mainCam.position);
-        boxObj.shader->setUniform("mat.ambientIntensity", boxObj.material.ambient);
+        boxObj.shader->setUniform("light.ambientIntensity", 0.2f);
+        boxObj.shader->setUniform("light.lightIntensity", 0.4f);
         boxObj.shader->setUniform("mat.specularPow", boxObj.material.specularPow);
         boxObj.mesh->getVAO()->bind();
         boxObj.material.applyUniforms();
@@ -254,7 +264,6 @@ int main()
                 ImGui::Checkbox("Render Image", &curBox->material.hasImage);
                 ImGui::Checkbox("Has color", &curBox->material.hasColor);
                 ImGui::ColorEdit3("Color", &curBox->material.color.x);
-                ImGui::SliderFloat("Ambient", &curBox->material.ambient, 0, 1);
                 ImGui::SliderFloat("Specular", &curBox->material.specularPow, 30, 180);
             } 
 
