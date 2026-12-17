@@ -225,11 +225,11 @@ int main()
 
         projection = glm::perspective(glm::radians(fov), (float)mainWinWidth/mainWinHeight, 0.01f, 10000.0f);
 
-        boxObj.shader->setUniform("lightPos", lightSrcObj.transform.position, true);
-        boxObj.shader->setUniform("lightColor", lightSrcObj.material.color);
+        boxObj.shader->setUniform("pointLight.lightDir", glm::quat(lightSrcObj.transform.rotation.radians()) * glm::vec3(vector3::Forward), true);
+        boxObj.shader->setUniform("pointLight.lightColor", lightSrcObj.material.color);
         boxObj.shader->setUniform("cameraPos", mainCam.position);
-        boxObj.shader->setUniform("light.ambientIntensity", 0.2f);
-        boxObj.shader->setUniform("light.lightIntensity", 0.4f);
+        boxObj.shader->setUniform("pointLight.ambientIntensity", 0.2f);
+        boxObj.shader->setUniform("pointLight.lightIntensity", 0.2f);
         boxObj.shader->setUniform("mat.specularPow", boxObj.material.specularPow);
         boxObj.mesh->getVAO()->bind();
         boxObj.material.applyUniforms();
