@@ -53,6 +53,7 @@ void windowScaleChanged(GLFWwindow* window, int width, int height);
 void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods);
 void glfwInputPolling(GLFWwindow* window);
 void mouse_callback(GLFWwindow* window, double xPos, double yPos);
+void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
 
 
 //global values
@@ -62,6 +63,10 @@ int mainWinWidth = 0;
 bool smoothFov = false;
 float sprintFovMultiplier = 1.3f;
 float targetFov = 45.0f;
+
+float innerAngle = 6;
+float outerAngle = 10;
+float angleDifference = outerAngle/innerAngle;
 
 Camera mainCam;
 
@@ -95,6 +100,7 @@ int main()
     glfwSetWindowSizeCallback(mainWin, windowScaleChanged);
     glfwSetKeyCallback(mainWin, key_callback);
     glfwSetCursorPosCallback(mainWin, mouse_callback);
+    glfwSetScrollCallback(mainWin, scroll_callback);
 
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
@@ -131,10 +137,10 @@ int main()
     );
 
     Image boxImage = Image(
-        getProjectPath("assets/textures/container.png"), 4
+        getProjectPath("assets/textures/metalCrateAlbedo.png"), 4
     );
     Image boxSpecular = Image(
-        getProjectPath("assets/textures/container_specular.png"), 4
+        getProjectPath("assets/textures/metalCrateSpecular.png"), 4
     );
     Image boxEmission = Image(
         getProjectPath("assets/textures/container_emission.jpg"), 4
@@ -144,20 +150,73 @@ int main()
     boxSpecular.bind(GL_TEXTURE1);
     boxEmission.bind(GL_TEXTURE2);
 
-    Material boxMaterial(litShader, &boxImage, &boxSpecular, &boxEmission);
-    Material lightSrcMaterial(unlitShader);
-    lightSrcMaterial.hasColor = true;
-    lightSrcMaterial.color = vector3(1,1,1);
+    Material boxMaterial(litShader, &boxImage, &boxSpecular);
 
-    Object boxObj(boxMesh, litShader, boxMaterial);
-    Object lightSrcObj(boxMesh, unlitShader, lightSrcMaterial, Transform(vector3(0,4,0), vector3(0), vector3(1)));
-    Object pointLightSrcObj(boxMesh, unlitShader, lightSrcMaterial, Transform(vector3(0,4,0), vector3(0), vector3(1)));
+    std::vector<Object> boxObjects;
+    boxObjects.reserve(4);
+    boxObjects.emplace_back(boxMesh, litShader, boxMaterial,
+        Transform(vector3(0, 0, 0), vector3(0), vector3(1)));
 
-    std::vector<Object*> sceneBoxes;
+    Material blueBoxMaterial = boxMaterial;
+    blueBoxMaterial.hasColor = true;
+    blueBoxMaterial.color = vector3(0.55f, 0.75f, 1.0f);
+    boxObjects.emplace_back(boxMesh, litShader, blueBoxMaterial,
+        Transform(vector3(0, 0, 2.5f), vector3(0, 20, 0), vector3(1)));
 
-    sceneBoxes.push_back(&boxObj);
-    sceneBoxes.push_back(&lightSrcObj);
-    sceneBoxes.push_back(&pointLightSrcObj);
+    Material redBoxMaterial = boxMaterial;
+    redBoxMaterial.hasColor = true;
+    redBoxMaterial.color = vector3(1.0f, 0.55f, 0.5f);
+    boxObjects.emplace_back(boxMesh, litShader, redBoxMaterial,
+        Transform(vector3(0, 0, -2.5f), vector3(0, -20, 0), vector3(1)));
+
+    Material greenBoxMaterial = boxMaterial;
+    greenBoxMaterial.hasColor = true;
+    greenBoxMaterial.color = vector3(0.55f, 1.0f, 0.6f);
+    boxObjects.emplace_back(boxMesh, litShader, greenBoxMaterial,
+        Transform(vector3(0, 2.5f, 0), vector3(15, 0, 15), vector3(1)));
+
+    Material directionalMarkerMaterial(unlitShader);
+    directionalMarkerMaterial.hasColor = true;
+    directionalMarkerMaterial.color = vector3(1.0f, 0.9f, 0.35f);
+    Object lightSrcObj(boxMesh, unlitShader, directionalMarkerMaterial,
+        Transform(vector3(0, 4, 0), vector3(0, 0, 0), vector3(0.25f)));
+
+    struct PointLightSetup
+    {
+        vector3 position;
+        vector3 color;
+    };
+    const std::vector<PointLightSetup> pointLightSetups = {
+        {vector3(1.5f, 2.5f, 3.5f), vector3(1.0f, 0.25f, 0.2f)},
+        {vector3(1.5f, 2.5f, -3.5f), vector3(0.2f, 0.4f, 1.0f)},
+        {vector3(-2.0f, 1.0f, 0.0f), vector3(0.25f, 1.0f, 0.3f)},
+        {vector3(2.5f, -1.5f, 0.0f), vector3(1.0f, 0.75f, 0.2f)}
+    };
+    std::vector<Object> pointLightSrcObjects;
+    pointLightSrcObjects.reserve(pointLightSetups.size());
+    for (const PointLightSetup& setup : pointLightSetups)
+    {
+        Material markerMaterial(unlitShader);
+        markerMaterial.hasColor = true;
+        markerMaterial.color = setup.color;
+        pointLightSrcObjects.emplace_back(boxMesh, unlitShader, markerMaterial,
+            Transform(setup.position, vector3(0), vector3(0.2f)));
+    }
+
+    Material spotLightMarkerMaterial(unlitShader);
+    spotLightMarkerMaterial.hasColor = true;
+    spotLightMarkerMaterial.color = vector3(0.3f, 0.9f, 1.0f);
+    Object spotLightSrcObj(boxMesh, unlitShader, spotLightMarkerMaterial,
+        Transform(vector3(0, 4, 0), vector3(-90, 0, 0), vector3(0.25f)));
+
+    std::vector<Object*> sceneObjects;
+    sceneObjects.reserve(boxObjects.size() + pointLightSrcObjects.size() + 2);
+    for (Object& box : boxObjects)
+        sceneObjects.push_back(&box);
+    sceneObjects.push_back(&lightSrcObj);
+    for (Object& pointLight : pointLightSrcObjects)
+        sceneObjects.push_back(&pointLight);
+    sceneObjects.push_back(&spotLightSrcObj);
 
     linkFloatAttributes(boxMesh->getVAO(), boxMesh->getVBO(), boxMesh->attribsList);
     
@@ -227,37 +286,61 @@ int main()
 
         projection = glm::perspective(glm::radians(fov), (float)mainWinWidth/mainWinHeight, 0.01f, 10000.0f);
 
-        boxObj.shader->setUniform("directionalLight.lightDir", glm::quat(lightSrcObj.transform.rotation.radians()) * glm::vec3(vector3::Forward), true);
-        boxObj.shader->setUniform("directionalLight.lightColor", lightSrcObj.material.color);
-        boxObj.shader->setUniform("cameraPos", mainCam.position);
-        boxObj.shader->setUniform("directionalLight.ambientIntensity", 0.2f);
-        boxObj.shader->setUniform("directionalLight.lightIntensity", 0.3f);
-        boxObj.shader->setUniform("mat.specularPow", boxObj.material.specularPow);
-        boxObj.mesh->getVAO()->bind();
-        boxObj.material.applyUniforms();
-        boxObj.render(mainCam.getMatrix(), projection);
+        litShader->use();
+        litShader->setUniform("directionalLight.lightDir",
+            glm::quat(lightSrcObj.transform.rotation.radians()) * glm::vec3(vector3::Forward));
+        litShader->setUniform("directionalLight.lightColor", lightSrcObj.material.color);
+        litShader->setUniform("directionalLight.ambientIntensity", 0.2f);
+        litShader->setUniform("directionalLight.lightIntensity", 0.3f);
+        litShader->setUniform("cameraPos", mainCam.position);
 
-        boxObj.shader->setUniform("pointLightsNumber", 1);
-        boxObj.shader->setUniform("pointLights[0].ambientIntensity", 0.2f);
-        boxObj.shader->setUniform("pointLights[0].lightIntensity", 1.0f);
-        boxObj.shader->setUniform("pointLights[0].lightColor", pointLightSrcObj.material.color);
-        boxObj.shader->setUniform("pointLights[0].lightPos", pointLightSrcObj.transform.position , true);
-        boxObj.shader->setUniform("pointLights[0].constant", 1.0f, true);
-        boxObj.shader->setUniform("pointLights[0].linear", 	0.09f, true);
-        boxObj.shader->setUniform("pointLights[0].quadratic", 	0.032f, true);
-        boxObj.shader->setUniform("cameraPos", mainCam.position);
-        boxObj.shader->setUniform("mat.specularPow", boxObj.material.specularPow);
-        boxObj.mesh->getVAO()->bind();
-        boxObj.material.applyUniforms();
-        boxObj.render(mainCam.getMatrix(), projection);
+        litShader->setUniform("pointLightsNumber", static_cast<int>(pointLightSrcObjects.size()));
+        for (std::size_t i = 0; i < pointLightSrcObjects.size(); ++i)
+        {
+            const std::string prefix = "pointLights[" + std::to_string(i) + "].";
+            const Object& pointLight = pointLightSrcObjects[i];
+            litShader->setUniform((prefix + "ambientIntensity").c_str(), 0.15f);
+            litShader->setUniform((prefix + "lightIntensity").c_str(), 2.0f);
+            litShader->setUniform((prefix + "lightColor").c_str(), pointLight.material.color);
+            litShader->setUniform((prefix + "lightPos").c_str(), pointLight.transform.position);
+            litShader->setUniform((prefix + "constant").c_str(), 1.0f);
+            litShader->setUniform((prefix + "linear").c_str(), 0.09f);
+            litShader->setUniform((prefix + "quadratic").c_str(), 0.032f);
+        }
+
+        litShader->setUniform("spotLightsNumber", 1);
+        litShader->setUniform("spotLights[0].ambientIntensity", 0.1f);
+        litShader->setUniform("spotLights[0].lightIntensity", 0.8f);
+        litShader->setUniform("spotLights[0].lightColor", spotLightSrcObj.material.color);
+        litShader->setUniform("spotLights[0].lightPos", spotLightSrcObj.transform.position);
+        litShader->setUniform("spotLights[0].lightDir",
+            glm::quat(spotLightSrcObj.transform.rotation.radians()) * glm::vec3(vector3::Forward));
+        litShader->setUniform("spotLights[0].innerAngle", cos(glm::radians(innerAngle)));
+        litShader->setUniform("spotLights[0].outerAngle", cos(glm::radians(outerAngle)));
+
+        if (renderBox)
+        {
+            for (Object& box : boxObjects)
+            {
+                box.mesh->getVAO()->bind();
+                box.material.applyUniforms();
+                box.shader->setUniform("mat.specularPow", box.material.specularPow);
+                box.render(mainCam.getMatrix(), projection);
+            }
+        }
 
         lightSrcObj.mesh->getVAO()->bind();
         lightSrcObj.material.applyUniforms();
         lightSrcObj.render(mainCam.getMatrix(), projection);
-
-        pointLightSrcObj.mesh->getVAO()->bind();
-        pointLightSrcObj.material.applyUniforms();
-        pointLightSrcObj.render(mainCam.getMatrix(), projection);
+        for (Object& pointLight : pointLightSrcObjects)
+        {
+            pointLight.mesh->getVAO()->bind();
+            pointLight.material.applyUniforms();
+            pointLight.render(mainCam.getMatrix(), projection);
+        }
+        spotLightSrcObj.mesh->getVAO()->bind();
+        spotLightSrcObj.material.applyUniforms();
+        spotLightSrcObj.render(mainCam.getMatrix(), projection);
 
         //Imgui Ui
         static std::string fpsCounter = "Fps: " + std::to_string(1/deltaTime);
@@ -270,12 +353,12 @@ int main()
             fpsCounterC_str = fpsCounter.c_str();
         }
 
-        for(int i = 0; i < sceneBoxes.size(); i++)
+        for(int i = 0; i < sceneObjects.size(); i++)
         {
-            Object *curBox = sceneBoxes[i];
+            Object *curBox = sceneObjects[i];
             
             ImGui::PushID(i); 
-            std::string name = std::string("Box") + std::to_string(i);
+            std::string name = std::string("Object ") + std::to_string(i);
             if (ImGui::CollapsingHeader(name.c_str()))
             {
                 ImGui::SliderFloat3("Position", &curBox->transform.position.x, -5, 5);
@@ -283,8 +366,9 @@ int main()
                 ImGui::SliderFloat3("Scale", &curBox->transform.scale.x, 0.1, 4);
                 ImGui::Checkbox("Render Image", &curBox->material.hasImage);
                 ImGui::Checkbox("Has color", &curBox->material.hasColor);
+                ImGui::Checkbox("Use Specular Map", &curBox->material.hasSpecularMap);
                 ImGui::ColorEdit3("Color", &curBox->material.color.x);
-                ImGui::SliderFloat("Specular", &curBox->material.specularPow, 30, 180);
+                ImGui::SliderFloat("Specular", &curBox->material.specularPow, 8, 128);
             } 
 
             ImGui::PopID();
@@ -356,6 +440,12 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
         smoothFov = true;
         targetFov /= sprintFovMultiplier;
     }
+}
+
+void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
+{
+    innerAngle += 0.1*yoffset;
+    outerAngle = innerAngle * angleDifference;
 }
 
 void glfwInputPolling(GLFWwindow* window)
