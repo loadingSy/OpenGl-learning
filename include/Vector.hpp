@@ -10,10 +10,11 @@ class vector3
     float y;
     float z;
 
-    std::string str();
+    std::string str() const;
+    vector3 radians();
     vector3(float vx, float vy, float vz);
     vector3(float v);
-    vector3(glm::vec3 vec);
+    vector3(const glm::vec3& vec);
 
 
     static const vector3 Up;
@@ -21,22 +22,114 @@ class vector3
     static const vector3 Forward;
 
 
-    vector3 operator+(const vector3 &v)
+    vector3 operator+(const vector3 &v) const
     {
         return vector3(v.x + x, v.y + y, v.z + z);
     };
-    vector3 operator+(const glm::vec3 &v)
+    vector3 operator+(const glm::vec3 &v) const
     {
         return vector3(v.x + x, v.y + y, v.z + z);
     };
-    vector3 operator*(const vector3 &v)
+    vector3 operator-(const vector3 &v) const
+    {
+        return vector3(x - v.x, y - v.y, z - v.z);
+    };
+    vector3 operator-(const glm::vec3 &v) const
+    {
+        return vector3(x - v.x, y - v.y, z - v.z);
+    };
+    vector3 operator*(const vector3 &v) const
     {
         return vector3(v.x * x, v.y * y, v.z * z);
     };
-    vector3 operator*(const glm::vec3 &v)
+    vector3 operator*(float v) const {
+        return vector3(v * x, v * y, v * z);
+    };
+    vector3 operator*(double v) const {
+        return vector3(v * x, v * y, v * z);
+    };
+    vector3 operator*(int v) const {
+        return vector3(v * x, v * y, v * z);
+    };
+    vector3 operator*(const glm::vec3 &v) const
     {
         return vector3(v.x * x, v.y * y, v.z * z);
     };
+    vector3& operator*=(float v)
+    {
+        x *= v;
+        y *= v;
+        z *= v;
+        return *this;
+    }
+    vector3& operator*=(double v)
+    {
+        x *= static_cast<float>(v);
+        y *= static_cast<float>(v);
+        z *= static_cast<float>(v);
+        return *this;
+    }
+    vector3& operator*=(const vector3 &v)
+    {
+        x *= v.x;
+        y *= v.y;
+        z *= v.z;
+        return *this;
+    }
+    vector3& operator*=(const glm::vec3 &v)
+    {
+        x *= v.x;
+        y *= v.y;
+        z *= v.z;
+        return *this;
+    }
+
+    vector3 operator/(const vector3 &v) const
+    {
+        return vector3(v.x / x, v.y / y, v.z / z);
+    };
+    vector3 operator/(float v) const {
+        return vector3(v / x, v / y, v / z);
+    };
+    vector3 operator/(double v) const {
+        return vector3(v / x, v / y, v / z);
+    };
+    vector3 operator/(int v) const {
+        return vector3(v / x, v / y, v / z);
+    };
+    vector3 operator/(const glm::vec3 &v) const
+    {
+        return vector3(v.x / x, v.y / y, v.z / z);
+    };
+    vector3& operator/=(float v)
+    {
+        x /= v;
+        y /= v;
+        z /= v;
+        return *this;
+    }
+    vector3& operator/=(double v)
+    {
+        x /= static_cast<float>(v);
+        y /= static_cast<float>(v);
+        z /= static_cast<float>(v);
+        return *this;
+    }
+    vector3& operator/=(const vector3 &v)
+    {
+        x /= v.x;
+        y /= v.y;
+        z /= v.z;
+        return *this;
+    }
+    vector3& operator/=(const glm::vec3 &v)
+    {
+        x /= v.x;
+        y /= v.y;
+        z /= v.z;
+        return *this;
+    }
+
     vector3& operator+=(const glm::vec3 &v)
     {
         this->x += v.x;
@@ -52,17 +145,24 @@ class vector3
         return *this;
     }
     
-    operator glm::vec3()const {
+    operator glm::vec3() const {
         return glm::vec3(x,y,z);
     }
-    vector3(const glm::vec3& v)
-        : x(v.x), y(v.y), z(v.z) {}
-    
-
     bool isUniform() const {return x == y && y == z;}
 
 };
 
+inline const vector3 vector3::Up = vector3(0,1,0);
+inline const vector3 vector3::Forward = vector3(0,0,-1);
+inline const vector3 vector3::Right = vector3(1,0,0);
+
+inline vector3 operator*(float scalar, const vector3& v) { return v * scalar; }
+inline vector3 operator*(double scalar, const vector3& v) { return v * scalar; }
+inline vector3 operator*(int scalar, const vector3& v) { return v * scalar; }
+
+inline vector3 operator/(float scalar, const vector3& v) { return v / scalar; }
+inline vector3 operator/(double scalar, const vector3& v) { return v / scalar; }
+inline vector3 operator/(int scalar, const vector3& v) { return v / scalar; }
 
 
 class vector2
@@ -71,10 +171,10 @@ class vector2
     float x;
     float y;
 
-    std::string str();
+    std::string str() const;
     vector2(float vx, float vy);
     vector2(float v);
-    vector2(glm::vec2 vec);
+    vector2(const glm::vec2& vec);
 
     vector2 operator+(const vector2 &v)
     {
