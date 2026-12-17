@@ -151,11 +151,13 @@ int main()
 
     Object boxObj(boxMesh, litShader, boxMaterial);
     Object lightSrcObj(boxMesh, unlitShader, lightSrcMaterial, Transform(vector3(0,4,0), vector3(0), vector3(1)));
+    Object pointLightSrcObj(boxMesh, unlitShader, lightSrcMaterial, Transform(vector3(0,4,0), vector3(0), vector3(1)));
 
     std::vector<Object*> sceneBoxes;
 
     sceneBoxes.push_back(&boxObj);
     sceneBoxes.push_back(&lightSrcObj);
+    sceneBoxes.push_back(&pointLightSrcObj);
 
     linkFloatAttributes(boxMesh->getVAO(), boxMesh->getVBO(), boxMesh->attribsList);
     
@@ -225,11 +227,25 @@ int main()
 
         projection = glm::perspective(glm::radians(fov), (float)mainWinWidth/mainWinHeight, 0.01f, 10000.0f);
 
-        boxObj.shader->setUniform("pointLight.lightDir", glm::quat(lightSrcObj.transform.rotation.radians()) * glm::vec3(vector3::Forward), true);
-        boxObj.shader->setUniform("pointLight.lightColor", lightSrcObj.material.color);
+        boxObj.shader->setUniform("directionalLight.lightDir", glm::quat(lightSrcObj.transform.rotation.radians()) * glm::vec3(vector3::Forward), true);
+        boxObj.shader->setUniform("directionalLight.lightColor", lightSrcObj.material.color);
         boxObj.shader->setUniform("cameraPos", mainCam.position);
-        boxObj.shader->setUniform("pointLight.ambientIntensity", 0.2f);
-        boxObj.shader->setUniform("pointLight.lightIntensity", 0.2f);
+        boxObj.shader->setUniform("directionalLight.ambientIntensity", 0.2f);
+        boxObj.shader->setUniform("directionalLight.lightIntensity", 0.3f);
+        boxObj.shader->setUniform("mat.specularPow", boxObj.material.specularPow);
+        boxObj.mesh->getVAO()->bind();
+        boxObj.material.applyUniforms();
+        boxObj.render(mainCam.getMatrix(), projection);
+
+        boxObj.shader->setUniform("pointLightsNumber", 1);
+        boxObj.shader->setUniform("pointLights[0].ambientIntensity", 0.2f);
+        boxObj.shader->setUniform("pointLights[0].lightIntensity", 1.0f);
+        boxObj.shader->setUniform("pointLights[0].lightColor", pointLightSrcObj.material.color);
+        boxObj.shader->setUniform("pointLights[0].lightPos", pointLightSrcObj.transform.position , true);
+        boxObj.shader->setUniform("pointLights[0].constant", 1.0f, true);
+        boxObj.shader->setUniform("pointLights[0].linear", 	0.09f, true);
+        boxObj.shader->setUniform("pointLights[0].quadratic", 	0.032f, true);
+        boxObj.shader->setUniform("cameraPos", mainCam.position);
         boxObj.shader->setUniform("mat.specularPow", boxObj.material.specularPow);
         boxObj.mesh->getVAO()->bind();
         boxObj.material.applyUniforms();
@@ -238,6 +254,10 @@ int main()
         lightSrcObj.mesh->getVAO()->bind();
         lightSrcObj.material.applyUniforms();
         lightSrcObj.render(mainCam.getMatrix(), projection);
+
+        pointLightSrcObj.mesh->getVAO()->bind();
+        pointLightSrcObj.material.applyUniforms();
+        pointLightSrcObj.render(mainCam.getMatrix(), projection);
 
         //Imgui Ui
         static std::string fpsCounter = "Fps: " + std::to_string(1/deltaTime);
