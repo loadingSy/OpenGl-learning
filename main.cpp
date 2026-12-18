@@ -8,32 +8,17 @@
 #include <cstddef>
 #include <iostream>
 #include <math.h>
-#include <memory>
 #include <minwindef.h>
 #include <string.h>
-#include <string>
 #include "imgui/imgui.h"
 #include "include/Camera.hpp"
-#include "include/EBO.hpp"
-#include "include/FilePaths.hpp"
-#include "include/FileReader.hpp"
-#include "include/Material.hpp"
-#include "include/Mesh.hpp"
-#include "include/Object.hpp"
-#include "include/Shader.hpp"
-#include "include/VAO.hpp"
-#include "include/VBO.hpp"
 #include "include/Vector.hpp"
 #include "stb/stb_image.h"
-#include "include/Image.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include <vector>
 #include "Vector.hpp"
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/string_cast.hpp>
-#include "Object.hpp"
-#include "FileReader.hpp"
 #define DEBUG_UNIFORM_LOGS
 
 
@@ -56,6 +41,9 @@ void mouse_callback(GLFWwindow* window, double xPos, double yPos);
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
 
 
+
+
+
 //global values
 int mainWinHeight = 0;
 int mainWinWidth = 0;
@@ -63,10 +51,6 @@ int mainWinWidth = 0;
 bool smoothFov = false;
 float sprintFovMultiplier = 1.3f;
 float targetFov = 45.0f;
-
-float innerAngle = 6;
-float outerAngle = 10;
-float angleDifference = outerAngle/innerAngle;
 
 Camera mainCam;
 
@@ -234,8 +218,6 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
 
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 {
-    innerAngle += 0.1*yoffset;
-    outerAngle = innerAngle * angleDifference;
 }
 
 void glfwInputPolling(GLFWwindow* window)
