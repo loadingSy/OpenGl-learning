@@ -4,10 +4,6 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include "Vector.hpp"
-#include "Mesh.hpp"
-#include <memory>
-#include "Shader.hpp"
-#include "Material.hpp"
 #include "Transform.hpp"
 
 class Object
@@ -16,19 +12,8 @@ class Object
     public:
         Transform transform{vector3(0), vector3(0), vector3(1)};
 
-        std::shared_ptr<Mesh> mesh;
-        Material material;
-        std::shared_ptr<Shader> shader;
-
-        Object(std::shared_ptr<Mesh> pMesh, std::shared_ptr<Shader> pShader) : mesh(pMesh), shader(pShader), material(Material(pShader)) {};
-        Object(std::shared_ptr<Mesh> pMesh, std::shared_ptr<Shader> pShader, Material pMaterial) : mesh(pMesh), shader(pShader), material(pMaterial) {}; 
-        Object(std::shared_ptr<Mesh> pMesh, std::shared_ptr<Shader> pShader, Material pMaterial, Transform pTransform) : mesh(pMesh), shader(pShader), material(pMaterial), transform(pTransform) {};
-
-
-        Object(Object &&other) noexcept : mesh(std::move(other.mesh)), shader(std::move(other.shader)), material(other.material), transform(other.transform) {}
-        Object(const Object&) = delete;
-        
-        void render(glm::mat4 view,  glm::mat4 projection);
+        Object(){}; 
+        Object(Transform pTransform) : transform(pTransform) {}; 
 
         /*Pure Transformation with no Speed, Great for setting Positions*/
         void changePos(const glm::vec3 movementVector);
@@ -44,14 +29,7 @@ class Object
 
         
         
-        std::shared_ptr<Shader> getShader() { return shader; }
-        void setShader(std::shared_ptr<Shader> pShader) { shader = std::move(pShader); }
-
-        /*todo: add getModelMatrix implementation
-        make uniforms cache
-        add uniforms functions
         
-        */
         private:
         
 };
